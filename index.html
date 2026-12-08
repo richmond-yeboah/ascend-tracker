@@ -709,8 +709,37 @@ header {
   </div>
 </div>
  
+<!-- ── DASHBOARD VIEWS ── -->
+<div class="filter-bar" id="viewTabs" style="display:none; border-bottom:none; padding-bottom:0;">
+  <div class="filter-chips">
+    <div class="chip active" id="dashboardTab" onclick="showDashboardView('dashboard')">Field Dashboard</div>
+    <div class="chip" id="reviewTab" onclick="showDashboardView('review')">Thursday Review</div>
+  </div>
+</div>
+
+<!-- ── THURSDAY REVIEW ── -->
+<div id="thursdayReview" class="canvas" style="display:none;">
+  <div class="panel" style="padding:18px 20px;">
+    <div class="panel-hdr" style="margin-bottom:8px;">
+      <span class="panel-ttl">📋 Thursday Plan vs Actual Review</span>
+      <span id="reviewPeriod" style="font-size:11px;color:var(--text-muted);font-family:var(--mono);"></span>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Compares each planned facility with recorded field visits from last Thursday through this Thursday, inclusive.</p>
+    <div id="reviewSummary" class="kpi-row" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px;"></div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:760px;">
+        <thead><tr style="text-align:left;background:var(--surface2);color:var(--text-muted);">
+          <th style="padding:10px 9px;">Rep</th><th style="padding:10px 9px;">Planned Date</th><th style="padding:10px 9px;">Facility</th><th style="padding:10px 9px;">Customer Type</th><th style="padding:10px 9px;">Actual Visit</th><th style="padding:10px 9px;">Status</th>
+        </tr></thead>
+        <tbody id="reviewTableBody"></tbody>
+      </table>
+    </div>
+    <div id="reviewEmpty" style="display:none;padding:24px;text-align:center;color:var(--text-muted);font-size:13px;">No submitted plans were found for this review period.</div>
+  </div>
+</div>
+
 <!-- ── CANVAS ── -->
-<div class="canvas">
+<div class="canvas" id="dashboardCanvas">
  
   <!-- KPIs -->
   <div class="kpi-row" id="kpiRow">
@@ -806,6 +835,8 @@ let cdTimer        = null;
 let cdSec          = REFRESH_SEC;
 let currentId      = SHEET_URL;
 let allRows        = [];
+let allVisitRows   = [];
+let weeklyPlans    = [];
 let repProfiles    = [];
 let lockedZone     = null;
 let lockedRep      = null;
@@ -868,47 +899,133 @@ function parseTable(rows) {
 // ─────────────────────────────────────────────────────
 // MAIN LOAD
 // ─────────────────────────────────────────────────────
+function findAuthorizedProfile(profiles, user) {
+  if (!user || !user.email) return null;
+  const email = user.email.trim().toLowerCase();
+  const profile = (profiles || []).find(p =>
+    p.email && p.email.toString().trim().toLowerCase() === email
+  );
+  if (!profile || !profile.name) return null;
+  const role = (profile.role || '').toString().trim().toLowerCase();
+  const status = (profile.status || '').toString().trim().toLowerCase();
+  if (status !== 'active' || !['rep', 'management'].includes(role)) return null;
+  return { ...profile, normalizedRole: role };
+}
+
+function showUnauthorized(message) {
+  lockedZone = null;
+  lockedRep = null;
+  allRows = [];
+  clearInterval(cdTimer);
+  document.querySelector('header').style.display = 'none';
+  document.getElementById('dashboardCanvas').style.display = 'none';
+  document.getElementById('filterBar').style.display = 'none';
+  document.getElementById('repFilterBar').style.display = 'none';
+  document.getElementById('viewTabs').style.display = 'none';
+  document.getElementById('thursdayReview').style.display = 'none';
+  document.getElementById('zoneBadge').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  showLoginError(message);
+}
+
+function applyUserAccess(profile, rows) {
+  const isManagement = profile.normalizedRole === 'management';
+  allRows = rows;
+  lockedZone = null;
+  lockedRep = isManagement ? null : profile.name;
+  filterRep = 'All';
+
+  const repFilterBar = document.getElementById('repFilterBar');
+  const badge = document.getElementById('zoneBadge');
+
+  if (isManagement) {
+    buildRepChips(rows);
+    repFilterBar.style.display = 'flex';
+    badge.textContent = 'Management · ' + profile.name;
+  } else {
+    repFilterBar.style.display = 'none';
+    document.getElementById('repChips').innerHTML =
+      '<div class="chip active" data-rep="All">My Visits</div>';
+    badge.textContent = '👤 ' + profile.name;
+  }
+
+  badge.style.display = 'block';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.querySelector('header').style.display = '';
+  document.getElementById('dashboardCanvas').style.display = 'flex';
+  document.getElementById('filterBar').style.display = 'flex';
+  document.getElementById('viewTabs').style.display = 'flex';
+  showDashboardView('dashboard');
+}
+
 async function loadData() {
+  const user = auth.currentUser;
+  if (!user || !user.email) return;
   setLoading(true);
   try {
-    const json   = await fetchSheet(SHEET_URL);
-    const rows   = parseTable(json.data);
-    repProfiles  = json.repProfiles || [];
-    allRows = rows;
-
-    // Check if logged-in user is a rep — lock to their zone
-    const user = auth.currentUser;
-    if (user && repProfiles.length) {
-      const match = repProfiles.find(p => p.email && p.email.toLowerCase() === user.email.toLowerCase());
-      if (match) {
-        lockedZone = null;
-        lockedRep  = match.name;
-        document.getElementById('repFilterBar').style.display = 'none';
-        const badge = document.getElementById('zoneBadge');
-        badge.textContent  = '👤 ' + match.name;
-        badge.style.display = 'block';
-      } else {
-        lockedZone = null;
-        lockedRep  = null;
-        document.getElementById('zoneBadge').style.display = 'none';
-      }
+    const json = await fetchSheet(SHEET_URL);
+    const profile = findAuthorizedProfile(json.repProfiles, user);
+    if (!profile) {
+      showUnauthorized('Your account is inactive or is not authorized for Field Operations. Please contact management.');
+      await auth.signOut();
+      return;
     }
-
-    document.getElementById('filterBar').style.display = 'flex';
-    if (!lockedZone) buildRepChips(rows);
+    repProfiles = json.repProfiles || [];
+    const rows = parseTable(json.data);
+    allVisitRows = parseTable(json.reviewVisits || json.data);
+    weeklyPlans = parseTable(json.weeklyPlans || []);
+    applyUserAccess(profile, rows);
     const filtered = applyFilters(rows);
     filtered.length ? render(filtered) : showEmpty();
     document.getElementById('lastUpdated').textContent =
-      'Updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      'Updated ' + new Date().toLocaleTimeString('en-GB', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
     startCountdown();
-  } catch(e) {
+  } catch (e) {
     console.error(e);
-    alert('Could not load data.\n\n' + e.message);
+    showUnauthorized('Could not verify your account or load dashboard data. Please try again.');
   } finally {
     setLoading(false);
+    document.getElementById('loginBtn').disabled = false;
+    document.getElementById('loginSpinner').style.display = 'none';
   }
 }
- 
+
+async function refreshDashboard() {
+  const user = auth.currentUser;
+  if (!user || !user.email) return;
+  const json = await fetchSheet(SHEET_URL);
+  const profile = findAuthorizedProfile(json.repProfiles, user);
+  if (!profile) {
+    showUnauthorized('Your account is inactive or is not authorized for Field Operations. Please contact management.');
+    await auth.signOut();
+    return;
+  }
+  repProfiles = json.repProfiles || [];
+  const rows = parseTable(json.data);
+  allVisitRows = parseTable(json.reviewVisits || json.data);
+  weeklyPlans = parseTable(json.weeklyPlans || []);
+  const wasReviewVisible = document.getElementById('thursdayReview').style.display !== 'none';
+  // Preserve the manager's current rep filter when refreshing.
+  const previousRepFilter = filterRep;
+  applyUserAccess(profile, rows);
+  if (profile.normalizedRole === 'management') {
+    filterRep = rows.some(r => r['Rep Name'] === previousRepFilter)
+      ? previousRepFilter : 'All';
+    document.querySelectorAll('#repChips .chip').forEach(chip => {
+      chip.classList.toggle('active', chip.dataset.rep === filterRep);
+    });
+  }
+  const filtered = applyFilters(rows);
+  filtered.length ? render(filtered) : showEmpty();
+  showDashboardView(wasReviewVisible ? 'review' : 'dashboard');
+  document.getElementById('lastUpdated').textContent =
+    'Updated ' + new Date().toLocaleTimeString('en-GB', {
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+}
+
 function startCountdown() {
   clearInterval(cdTimer);
   cdSec = REFRESH_SEC;
@@ -918,23 +1035,12 @@ function startCountdown() {
     updateCd();
     if (cdSec <= 0) {
       cdSec = REFRESH_SEC;
-      if (!currentId) return;
-      try {
-        const json  = await fetchSheet(currentId);
-        const rows  = parseTable(json.data);
-        if (rows.length) {
-          allRows = rows;
-          if (!lockedZone) buildRepChips(rows);
-          const filtered = applyFilters(rows);
-          render(filtered);
-          document.getElementById('lastUpdated').textContent =
-            'Updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
-        }
-      } catch(e) { console.warn('Auto-refresh error:', e.message); }
+      try { await refreshDashboard(); }
+      catch (e) { console.warn('Auto-refresh error:', e.message); }
     }
   }, 1000);
 }
- 
+
 function updateCd() {
   document.getElementById('cdText').textContent =
     cdSec > 0
@@ -943,28 +1049,151 @@ function updateCd() {
 }
 
 async function manualRefresh() {
-  if (!currentId) return;
+  if (!currentId || !auth.currentUser) return;
   const btn = document.querySelector('button[onclick="manualRefresh()"]');
-  if (btn) { btn.textContent = '⟳'; btn.style.opacity = '0.5'; btn.disabled = true; }
+  if (btn) {
+    btn.textContent = '⟳';
+    btn.style.opacity = '0.5';
+    btn.disabled = true;
+  }
   try {
-    const json  = await fetchSheet(currentId);
-    const rows  = parseTable(json.data);
-    if (rows.length) {
-      allRows = rows;
-      repProfiles = json.repProfiles || [];
-      if (!lockedRep) buildRepChips(rows);
-      const filtered = applyFilters(rows);
-      render(filtered);
-      document.getElementById('lastUpdated').textContent =
-        'Updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
-      // Reset countdown
-      cdSec = REFRESH_SEC;
-      updateCd();
+    await refreshDashboard();
+    cdSec = REFRESH_SEC;
+    updateCd();
+  } catch (e) {
+    console.warn('Manual refresh error:', e.message);
+  } finally {
+    if (btn) {
+      btn.style.opacity = '1';
+      btn.disabled = false;
     }
-  } catch(e) { console.warn('Manual refresh error:', e.message); }
-  if (btn) { btn.style.opacity = '1'; btn.disabled = false; }
+  }
 }
- 
+
+// ─────────────────────────────────────────────────────
+// DASHBOARD VIEW + THURSDAY REVIEW
+// ─────────────────────────────────────────────────────
+function showDashboardView(view) {
+  const isReview = view === 'review';
+  document.getElementById('dashboardCanvas').style.display = isReview ? 'none' : 'flex';
+  document.getElementById('filterBar').style.display = isReview ? 'none' : 'flex';
+  document.getElementById('thursdayReview').style.display = isReview ? 'flex' : 'none';
+  document.getElementById('dashboardTab').classList.toggle('active', !isReview);
+  document.getElementById('reviewTab').classList.toggle('active', isReview);
+  if (isReview) renderThursdayReview();
+}
+
+function dateOnly(value) {
+  if (value == null || value === '') return null;
+  let d;
+  if (typeof value === 'number') d = new Date((value - 25569) * 86400000);
+  else d = new Date(value);
+  if (isNaN(d.getTime())) return null;
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function reviewDateRange() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const thisThursday = new Date(monday);
+  thisThursday.setDate(monday.getDate() + 3);
+  const lastThursday = new Date(thisThursday);
+  lastThursday.setDate(thisThursday.getDate() - 7);
+  return { start: lastThursday, end: thisThursday };
+}
+
+function sameDay(a, b) { return !!a && !!b && a.getTime() === b.getTime(); }
+function normalizeFacility(value) {
+  return (value || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
+}
+function displayDate(value) {
+  const d = dateOnly(value);
+  return d ? d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+}
+function visitDate(row) {
+  return dateOnly(row['Date'] || row['Timestamp'] || row['Arrival Time']);
+}
+
+function renderThursdayReview() {
+  const range = reviewDateRange();
+  const dateLabel = d => d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  document.getElementById('reviewPeriod').textContent = dateLabel(range.start) + ' – ' + dateLabel(range.end);
+
+  let plans = weeklyPlans.filter(p => {
+    const d = dateOnly(p['Planned Date']);
+    if (!d || d < range.start || d > range.end) return false;
+    if (lockedRep && p['Rep Name'] !== lockedRep) return false;
+    if (filterRep !== 'All' && p['Rep Name'] !== filterRep) return false;
+    return (p['Record Status'] || 'Submitted').toString().toLowerCase() === 'submitted';
+  });
+
+  const actuals = allVisitRows.filter(v => {
+    const d = visitDate(v);
+    if (!d || d < range.start || d > range.end) return false;
+    if (lockedRep && v['Rep Name'] !== lockedRep) return false;
+    if (filterRep !== 'All' && v['Rep Name'] !== filterRep) return false;
+    return true;
+  });
+
+  const rows = plans.map(plan => {
+    const rep = (plan['Rep Name'] || '').toString().trim();
+    const facility = normalizeFacility(plan['Facility Name']);
+    const matching = actuals.filter(v =>
+      (v['Rep Name'] || '').toString().trim().toLowerCase() === rep.toLowerCase() &&
+      normalizeFacility(v['Facility']) === facility
+    );
+    const completed = matching.find(v => (v['Departure Time'] || '').toString().trim() !== '');
+    const inProgress = matching.find(v => (v['Arrival Time'] || '').toString().trim() !== '' || (v['Map Link'] || '').toString().trim() !== '');
+    const actual = completed || inProgress || null;
+    const plannedDate = dateOnly(plan['Planned Date']);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const status = completed ? 'Visited'
+      : inProgress ? 'In Progress'
+      : plannedDate && plannedDate >= today ? 'Pending'
+      : 'Not Visited';
+    return { rep, plan, actual, status };
+  }).sort((a,b) => a.rep.localeCompare(b.rep) || (dateOnly(a.plan['Planned Date']) - dateOnly(b.plan['Planned Date'])));
+
+  const counts = {
+    planned: rows.length,
+    visited: rows.filter(r => r.status === 'Visited').length,
+    progress: rows.filter(r => r.status === 'In Progress').length,
+    pending: rows.filter(r => r.status === 'Pending').length,
+    missed: rows.filter(r => r.status === 'Not Visited').length
+  };
+  const cards = [
+    ['Planned Visits', counts.planned, '#7340DC'],
+    ['Visited', counts.visited, '#1E9E55'],
+    ['In Progress', counts.progress, '#D18A00'],
+    ['Pending', counts.pending, '#64748B'],
+    ['Not Visited', counts.missed, '#D64545']
+  ];
+  document.getElementById('reviewSummary').innerHTML = cards.map(c => `<div class="kpi-card" style="padding:12px 14px;"><div class="kpi-info"><div class="kpi-val" style="color:${c[2]};font-size:22px;">${c[1]}</div><div class="kpi-lbl">${c[0]}</div></div></div>`).join('');
+
+  const body = document.getElementById('reviewTableBody');
+  const empty = document.getElementById('reviewEmpty');
+  empty.style.display = rows.length ? 'none' : 'block';
+  body.innerHTML = rows.map(r => {
+    const color = r.status === 'Visited' ? '#1E9E55' : r.status === 'In Progress' ? '#B7791F' : r.status === 'Pending' ? '#64748B' : '#D64545';
+    const actualDate = r.actual ? displayDate(r.actual['Date'] || r.actual['Timestamp']) : '—';
+    return `<tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:10px 9px;">${escapeHtml(r.rep)}</td>
+      <td style="padding:10px 9px;white-space:nowrap;">${displayDate(r.plan['Planned Date'])}</td>
+      <td style="padding:10px 9px;">${escapeHtml(r.plan['Facility Name'] || '')}</td>
+      <td style="padding:10px 9px;">${escapeHtml(r.plan['Customer Type'] || '—')}</td>
+      <td style="padding:10px 9px;">${actualDate}</td>
+      <td style="padding:10px 9px;font-weight:700;color:${color};">${r.status}</td>
+    </tr>`;
+  }).join('');
+}
+
+function escapeHtml(value) {
+  return (value == null ? '' : value.toString()).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
 // ─────────────────────────────────────────────────────
 // FILTERS
 // ─────────────────────────────────────────────────────
@@ -1033,24 +1262,26 @@ function toggleRep(el) {
   el.classList.add('active');
   const filtered = applyFilters(allRows);
   filtered.length ? render(filtered) : showEmpty();
+  if (document.getElementById('thursdayReview').style.display !== 'none') renderThursdayReview();
 }
  
 function buildRepChips(rows) {
+  const previousFilter = filterRep;
   const reps = [...new Set(rows.map(r => r['Rep Name']).filter(Boolean))].sort();
   const container = document.getElementById('repChips');
-  container.innerHTML = `<div class="chip active" data-rep="All" onclick="toggleRep(this)">All Reps</div>`;
+  filterRep = reps.includes(previousFilter) ? previousFilter : 'All';
+  container.innerHTML = `<div class="chip ${filterRep === 'All' ? 'active' : ''}" data-rep="All" onclick="toggleRep(this)">All Reps</div>`;
   reps.forEach(name => {
     const chip = document.createElement('div');
-    chip.className = 'chip';
+    chip.className = 'chip' + (filterRep === name ? ' active' : '');
     chip.dataset.rep = name;
     chip.textContent = name;
     chip.onclick = function() { toggleRep(this); };
     container.appendChild(chip);
   });
   document.getElementById('repFilterBar').style.display = 'flex';
-  filterRep = 'All';
 }
- 
+
 function togglePurpose(el) {
   filterPurpose = el.dataset.purpose;
   document.querySelectorAll('#purposeChips .chip').forEach(c => c.classList.remove('active'));
@@ -1590,7 +1821,7 @@ function showEmpty() {
  
 // Bootstrap map and auto-load on open
 initMap();
-window.addEventListener('load', () => loadData());
+// Data loading waits for Firebase authentication and Rep Directory authorization.
 
 // Resize map on window resize for mobile/tablet
 window.addEventListener('resize', () => {
@@ -1613,23 +1844,28 @@ const auth = firebase.auth();
 document.querySelector('header').style.display            = 'none';
 document.getElementById('filterBar').style.display        = 'none';
 document.getElementById('repFilterBar').style.display     = 'none';
-document.querySelector('.canvas').style.display           = 'none';
+document.getElementById('dashboardCanvas').style.display = 'none';
  
 // Auth state listener — runs on every page load
 auth.onAuthStateChanged(user => {
   if (user) {
-    document.getElementById('loginScreen').style.display  = 'none';
-    document.querySelector('header').style.display        = '';
-    document.querySelector('.canvas').style.display       = '';
+    // Keep dashboard content hidden until Rep Directory authorization succeeds.
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.querySelector('header').style.display = 'none';
+    document.getElementById('dashboardCanvas').style.display = 'none';
+    document.getElementById('filterBar').style.display = 'none';
+    document.getElementById('repFilterBar').style.display = 'none';
     loadData();
   } else {
-    document.getElementById('loginScreen').style.display  = 'flex';
-    document.querySelector('header').style.display        = 'none';
-    document.querySelector('.canvas').style.display       = 'none';
-    document.getElementById('filterBar').style.display    = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.querySelector('header').style.display = 'none';
+    document.getElementById('dashboardCanvas').style.display = 'none';
+    document.getElementById('filterBar').style.display = 'none';
     document.getElementById('repFilterBar').style.display = 'none';
+    document.getElementById('zoneBadge').style.display = 'none';
     lockedZone = null;
-    lockedRep  = null;
+    lockedRep = null;
+    allRows = [];
     clearInterval(cdTimer);
   }
 });
@@ -1690,3 +1926,4 @@ document.addEventListener('keydown', e => {
 </script>
 </body>
 </html>
+
