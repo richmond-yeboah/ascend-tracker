@@ -154,7 +154,16 @@ body {
 }
 .field-input:focus, .field-select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(115,64,220,0.1); }
 .field-input::placeholder { color:var(--text-dim); }
-.field-textarea { resize:none; height:80px; }
+.field-textarea {
+  resize:vertical;
+  min-height:100px;
+  height:110px;
+  line-height:1.5;
+}
+.field-textarea:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(115,64,220,0.1);
+}
 
 /* ── SEARCHABLE FACILITY ── */
 .search-wrap { position:relative; }
@@ -605,6 +614,15 @@ body {
             <span class="opt-ico">❌</span> No
           </label>
         </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Visit Notes <span style="color:var(--text-dim);font-weight:400;">(Optional)</span></label>
+        <textarea
+          class="field-textarea"
+          id="visitNotes"
+          placeholder="Add any important observations, discussions, customer feedback, challenges, or follow-up actions..."
+        ></textarea>
       </div>
 
     </div>
@@ -1106,8 +1124,9 @@ function toggleNewCustomer(el) {
 async function submitForm() {
   if (!dataLoaded) return showToast('Still loading data, please wait a moment and try again.');
 
-  const purposes = [...document.querySelectorAll('input[name="purpose"]:checked')].map(c => c.value);
-  const order    = document.querySelector('input[name="order"]:checked')?.value || 'No';
+  const purposes  = [...document.querySelectorAll('input[name="purpose"]:checked')].map(c => c.value);
+  const order     = document.querySelector('input[name="order"]:checked')?.value || 'No';
+  const visitNotes = document.getElementById('visitNotes').value.trim();
 
   if (!purposes.length) return showToast('Please select at least one visit purpose');
 
@@ -1131,6 +1150,7 @@ async function submitForm() {
         visitId,
         purpose: purposes.join(', '),
         order,
+        visitNotes,
         departureTime,
       })
     });
@@ -1179,6 +1199,7 @@ function resetForm() {
   document.getElementById('facilityType').value    = '';
   document.getElementById('mapLink').value         = '';
   document.querySelectorAll('input[name="purpose"]').forEach(c => c.checked = false);
+  document.getElementById('visitNotes').value = '';
   document.querySelectorAll('input[name="order"]')[1].checked = true;
   document.getElementById('submitBtn').disabled = false;
 
