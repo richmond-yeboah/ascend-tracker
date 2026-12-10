@@ -956,6 +956,11 @@ header {
 ::-webkit-scrollbar-thumb { background:rgba(115,64,220,0.2); border-radius:2px; }
 
 #fieldVisitView { display:none; }
+
+@media (max-width: 760px) {
+  .plan-facility-row { grid-template-columns: 1fr !important; }
+  .plan-day-group { padding: 11px !important; }
+}
 </style>
 </head>
 <body>
@@ -1068,7 +1073,7 @@ header {
     <div class="chip active" id="dashboardTab" onclick="showDashboardView('dashboard')">Field Dashboard</div>
     <div class="chip" id="fieldVisitTab" onclick="showDashboardView('fieldVisit')">Log Field Visit</div>
     <div class="chip" id="planTab" onclick="showDashboardView('plan')">Weekly Visit Plan</div>
-    <div class="chip" id="availabilityTab" onclick="showDashboardView('availability')">Report Availability</div>
+    <div class="chip" id="availabilityTab" onclick="showDashboardView('availability')">Report Unavailability</div>
     <div class="chip" id="reviewTab" onclick="showDashboardView('review')">Thursday Review</div>
   </div>
 </div>
@@ -1179,6 +1184,11 @@ header {
             <div class="facility-empty">Loading facilities…</div>
           </div>
         </div>
+      </div>
+
+      <div class="field" id="visitSubfacilityField" style="display:none">
+        <label class="field-label">Department / Subfacility</label>
+        <select class="field-select" id="visitSubfacility"><option value="">Main Facility / No Specific Department</option></select>
       </div>
 
       <!-- New customer — type name -->
@@ -1361,21 +1371,15 @@ header {
 <div id="weeklyPlanView" class="canvas" style="display:none;">
   <div class="panel" style="padding:18px 20px;">
     <div class="panel-hdr"><span class="panel-ttl">🗓️ Weekly Visit Plan</span><span id="planWeekLabel" class="panel-badge"></span></div>
-    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Submit one plan for the coming Monday to Friday. Once submitted, the plan cannot be edited; contact management if a correction is needed.</p>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Plan visits for Monday to Friday. Weekend submissions are welcome; there is no fixed submission deadline. Add all facilities for each planned day. Once submitted, the plan cannot be edited; contact management if a correction is needed.</p>
     <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px;">
       <label style="font-size:12px;color:var(--text-muted);">Week starting (Monday)<br><input id="planWeekStarting" type="date" onchange="updatePlanWeekLabel();renderWeeklyPlanView();" style="margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></label>
       <button class="chip active" type="button" onclick="setNextPlanWeek()">Next working week</button>
       <span id="planSubmissionState" style="font-size:12px;color:var(--text-muted);"></span>
     </div>
-    <div style="overflow-x:auto;">
-      <table style="width:100%;border-collapse:collapse;min-width:760px;font-size:12px;">
-        <thead><tr style="text-align:left;background:var(--surface2);color:var(--text-muted);">
-          <th style="padding:9px;">Planned Date</th><th style="padding:9px;">Customer Type</th><th style="padding:9px;">Facility</th><th style="padding:9px;">Plan Notes</th><th style="padding:9px;"></th>
-        </tr></thead><tbody id="planRows"></tbody>
-      </table>
-    </div>
+    <div id="planDays" style="display:grid;gap:14px;"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-      <button class="chip" type="button" onclick="addPlanRow()">＋ Add facility</button>
+      <button class="chip" type="button" onclick="addPlanDay()">＋ Add another day</button>
       <button id="submitPlanBtn" class="chip active" type="button" onclick="submitWeeklyPlan()">Submit weekly plan</button>
     </div>
     <div id="planMessage" role="status" style="margin-top:12px;font-size:13px;"></div>
@@ -1389,22 +1393,22 @@ header {
 <!-- ── REPORT AVAILABILITY ── -->
 <div id="availabilityView" class="canvas" style="display:none;">
   <div class="panel" id="availabilityFormPanel" style="padding:18px 20px;">
-    <div class="panel-hdr"><span class="panel-ttl">🕒 Report Availability</span></div>
+    <div class="panel-hdr"><span class="panel-ttl">🕒 Report Unavailability</span></div>
     <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Let management know in advance when you will be unavailable for field visits. Full Day reports can be matched automatically in Thursday Review. Partial Day reports are recorded for management, but cannot automatically excuse a planned visit because the weekly plan currently records dates, not visit times.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;max-width:850px;">
       <label style="font-size:12px;color:var(--text-muted);">Date<br><input id="availabilityDate" type="date" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></label>
-      <label style="font-size:12px;color:var(--text-muted);">Availability type<br><select id="availabilityType" onchange="toggleAvailabilityTimes()" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"><option value="Full Day">Full Day</option><option value="Partial Day">Partial Day</option></select></label>
+      <label style="font-size:12px;color:var(--text-muted);">Unavailability type<br><select id="availabilityType" onchange="toggleAvailabilityTimes()" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"><option value="Full Day">Full Day</option><option value="Partial Day">Partial Day</option></select></label>
       <label class="availability-time" style="font-size:12px;color:var(--text-muted);display:none;">Start time<br><input id="availabilityStart" type="time" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></label>
       <label class="availability-time" style="font-size:12px;color:var(--text-muted);display:none;">End time<br><input id="availabilityEnd" type="time" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></label>
       <label style="font-size:12px;color:var(--text-muted);grid-column:1/-1;">Reason<br><input id="availabilityReason" type="text" maxlength="200" placeholder="Briefly explain why you will be unavailable" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></label>
       <label style="font-size:12px;color:var(--text-muted);grid-column:1/-1;">Additional notes (optional)<br><textarea id="availabilityNotes" rows="3" maxlength="500" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></textarea></label>
     </div>
-    <div style="margin-top:14px;"><button id="submitAvailabilityBtn" class="chip active" type="button" onclick="submitAvailability()">Submit availability</button></div>
+    <div style="margin-top:14px;"><button id="submitAvailabilityBtn" class="chip active" type="button" onclick="submitAvailability()">Submit unavailability</button></div>
     <div id="availabilityMessage" role="status" style="margin-top:12px;font-size:13px;"></div>
   </div>
   <div class="panel" style="padding:18px 20px;">
-    <div class="panel-hdr"><span class="panel-ttl">📄 My Availability Reports</span></div>
-    <div id="myAvailabilityList" style="font-size:12px;color:var(--text-muted);">No availability reports loaded.</div>
+    <div class="panel-hdr"><span class="panel-ttl" id="availabilityListTitle">📄 My Unavailability Reports</span></div>
+    <div id="myAvailabilityList" style="font-size:12px;color:var(--text-muted);">No unavailability reports loaded.</div>
   </div>
 </div>
 
@@ -1415,7 +1419,7 @@ header {
       <span class="panel-ttl">📋 Thursday Plan vs Actual Review</span>
       <span id="reviewPeriod" style="font-size:11px;color:var(--text-muted);font-family:var(--mono);"></span>
     </div>
-    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Compares each planned facility with recorded field visits from last Thursday through this Thursday, inclusive.</p>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Compares planned facilities with recorded visits from the previous Thursday through the current Wednesday, inclusive. Thursday visits are included in the next review.</p>
     <div id="reviewSummary" class="kpi-row" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px;"></div>
     <div style="overflow-x:auto;">
       <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:760px;">
@@ -1567,6 +1571,8 @@ window.addEventListener('load', () => {
       arrivalTime      = d.arrivalTime;
       selectedFacility = d.facility || '';
       selectedCustomerId = d.customerId || '';
+      selectedSubfacility = d.subfacility || '';
+      if (selectedCustomerId) { populateVisitSubfacilities(selectedCustomerId); document.getElementById('visitSubfacility').value = selectedSubfacility; }
       capturedLat      = d.capturedLat || null;
       capturedLng      = d.capturedLng || null;
       visitId          = d.visitId || null;
@@ -1650,6 +1656,7 @@ async function loadRepsAndFacilities() {
 
     if (json.reps && json.reps.length) populateReps(json.reps);
     allCustomerDirectory = Array.isArray(json.customerDirectory) ? json.customerDirectory : [];
+    subfacilityDirectory = Array.isArray(json.subfacilityDirectory) ? json.subfacilityDirectory : [];
     // Use Customer Directory as the source for existing customer names and IDs.
     allFacilities = allCustomerDirectory
       .map(c => (c.facilityName || '').toString().trim())
@@ -1791,6 +1798,7 @@ async function goToStep2() {
   const facType     = document.getElementById('facilityType').value;
   const facility    = newCustomer === 'Yes' ? newCustName : selectedFacility;
   const customerId  = newCustomer === 'Yes' ? '' : selectedCustomerId;
+  const subfacility = newCustomer === 'Yes' ? '' : (document.getElementById('visitSubfacility').value || '');
 
   if (!repName)  return showToast('Please select your name');
   if (!facility) return showToast(newCustomer === 'Yes' ? 'Please enter the customer name' : 'Please select a facility');
@@ -1821,6 +1829,7 @@ async function goToStep2() {
         newCustomer,
         newCustomerName: newCustName,
         customerId,
+        subfacility,
         mapLink,
         arrivalTime,
       })
@@ -1840,7 +1849,7 @@ async function goToStep2() {
 
   // Save to both localStorage and sessionStorage
   saveState({
-    repName, newCustomer, newCustName, facility, customerId,
+    repName, newCustomer, newCustName, facility, customerId, subfacility,
     facilityType: facType, mapLink,
     capturedLat, capturedLng,
     arrivalTime,
@@ -1934,15 +1943,27 @@ function selectFacility(name) {
     (c.facilityName || '').toString().trim().toLowerCase() === name.toString().trim().toLowerCase()
   );
   selectedCustomerId = match ? String(match.customerId || '').trim() : '';
+  selectedSubfacility = '';
+  populateVisitSubfacilities(selectedCustomerId);
   document.getElementById('selectedFacName').textContent = name;
   document.getElementById('selectedFacility').classList.add('show');
   document.getElementById('facilitySearchWrap').style.display = 'none';
   closeDropdown();
 }
 
+function populateVisitSubfacilities(customerId) {
+  const field = document.getElementById('visitSubfacilityField');
+  const select = document.getElementById('visitSubfacility');
+  const items = subfacilityDirectory.filter(x => String(x.customerId) === String(customerId));
+  select.innerHTML = '<option value="">Main Facility / No Specific Department</option>' + items.map(x => `<option value="${escapeHtml(x.subfacilityName)}">${escapeHtml(x.subfacilityName)}</option>`).join('');
+  field.style.display = items.length ? 'block' : 'none';
+}
+
 function clearFacility() {
   selectedFacility = '';
   selectedCustomerId = '';
+  selectedSubfacility = '';
+  document.getElementById('visitSubfacilityField').style.display = 'none';
   document.getElementById('selectedFacility').classList.remove('show');
   document.getElementById('facilitySearchWrap').style.display = '';
   document.getElementById('facilitySearch').value = '';
@@ -2142,6 +2163,8 @@ let weeklyPlans    = [];
 let repAvailability = [];
 let repProfiles    = [];
 let customerDirectory = [];
+let subfacilityDirectory = [];
+let selectedSubfacility = "";
 let currentProfile = null;
 let lockedZone     = null;
 let lockedRep      = null;
@@ -2283,6 +2306,7 @@ async function loadData() {
     weeklyPlans = parseTable(json.weeklyPlans || []);
     repAvailability = parseTable(json.repAvailability || []);
     customerDirectory = json.customerDirectory || [];
+  subfacilityDirectory = json.subfacilityDirectory || [];
     currentProfile = profile;
     setFieldVisitRep(profile.name);
     applyUserAccess(profile, rows);
@@ -2319,6 +2343,7 @@ async function refreshDashboard() {
   weeklyPlans = parseTable(json.weeklyPlans || []);
   repAvailability = parseTable(json.repAvailability || []);
   customerDirectory = json.customerDirectory || [];
+  subfacilityDirectory = json.subfacilityDirectory || [];
   currentProfile = profile;
   setFieldVisitRep(profile.name);
   const wasReviewVisible = document.getElementById('thursdayReview').style.display !== 'none';
@@ -2426,33 +2451,70 @@ function customerOptions(selected = '') {
   }).join('');
 }
 
-function addPlanRow(defaults = {}) {
-  const body = document.getElementById('planRows');
-  const tr = document.createElement('tr');
-  tr.style.borderBottom = '1px solid var(--border)';
-  const dateValue = defaults.plannedDate || '';
-  tr.innerHTML = `
-    <td style="padding:7px;"><input class="plan-date" type="date" value="${escapeHtml(dateValue)}" style="padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);"></td>
-    <td style="padding:7px;"><select class="plan-type" onchange="togglePlanFacility(this)" style="padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);"><option value="Existing">Existing</option><option value="Potential">Potential</option></select></td>
-    <td style="padding:7px;min-width:230px;"><select class="plan-existing" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);"><option value="">Select existing customer</option>${customerOptions(defaults.customerId || '')}</select><input class="plan-potential" type="text" placeholder="Enter potential facility name" style="display:none;width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);"></td>
-    <td style="padding:7px;"><input class="plan-notes" type="text" maxlength="250" placeholder="Optional notes" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);"></td>
-    <td style="padding:7px;"><button type="button" class="chip" onclick="this.closest('tr').remove()">Remove</button></td>`;
-  body.appendChild(tr);
+function addPlanDay(defaults = {}) {
+  const wrap = document.getElementById('planDays');
+  const day = document.createElement('section');
+  day.className = 'plan-day-group';
+  day.style.cssText = 'border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface);';
+  day.innerHTML = `
+    <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:12px;">
+      <label style="font-size:12px;color:var(--text-muted);font-weight:600;">Planned day<br>
+        <input class="plan-day-date" type="date" value="${escapeHtml(defaults.plannedDate || '')}" onchange="updatePlanDayLabel(this)" style="margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);">
+      </label>
+      <strong class="plan-day-heading" style="font-size:13px;color:var(--primary);padding-bottom:9px;">Choose a date</strong>
+      <button type="button" class="chip" onclick="this.closest('.plan-day-group').remove()">Remove day</button>
+    </div>
+    <div class="plan-day-facilities" style="display:grid;gap:9px;"></div>
+    <button type="button" class="chip" style="margin-top:10px;" onclick="addPlanFacilityRow(this.closest('.plan-day-group'))">＋ Add facility to this day</button>`;
+  wrap.appendChild(day);
+  if (defaults.plannedDate) updatePlanDayLabel(day.querySelector('.plan-day-date'));
+  addPlanFacilityRow(day, defaults.facility ? defaults : {});
+  return day;
+}
+
+function updatePlanDayLabel(input) {
+  const heading = input.closest('.plan-day-group').querySelector('.plan-day-heading');
+  if (!input.value) { heading.textContent = 'Choose a date'; return; }
+  const d = new Date(input.value + 'T00:00:00');
+  heading.textContent = d.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'short' });
+}
+
+function addPlanFacilityRow(day, defaults = {}) {
+  const row = document.createElement('div');
+  row.className = 'plan-facility-row';
+  row.style.cssText = 'display:grid;grid-template-columns:minmax(110px,.7fr) minmax(180px,1.5fr) minmax(150px,1fr) minmax(180px,1.4fr) auto;gap:8px;align-items:center;padding:9px;background:var(--surface2);border-radius:9px;';
+  row.innerHTML = `
+    <select class="plan-type" onchange="togglePlanFacility(this)" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);"><option value="Existing">Existing</option><option value="Potential">Potential</option></select>
+    <div><select class="plan-existing" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);"><option value="">Select existing customer</option>${customerOptions(defaults.customerId || '')}</select><input class="plan-potential" type="text" placeholder="Enter potential facility name" style="display:none;width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);"></div>
+    <select class="plan-subfacility" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);"><option value="">Main Facility / No Specific Department</option></select>
+    <input class="plan-notes" type="text" maxlength="250" placeholder="Plan notes (required)" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);">
+    <button type="button" class="chip" onclick="this.closest('.plan-facility-row').remove()">Remove</button>`;
+  day.querySelector('.plan-day-facilities').appendChild(row);
+  const existingSelect = row.querySelector('.plan-existing');
+  const subSelect = row.querySelector('.plan-subfacility');
+  const fillSubs = () => {
+    const opts = subfacilityDirectory.filter(x => String(x.customerId) === String(existingSelect.value));
+    subSelect.innerHTML = '<option value="">Main Facility / No Specific Department</option>' + opts.map(x => `<option value="${escapeHtml(x.subfacilityName)}">${escapeHtml(x.subfacilityName)}</option>`).join('');
+    subSelect.style.display = opts.length ? 'block' : 'none';
+  };
+  existingSelect.addEventListener('change', fillSubs);
   if (defaults.customerType === 'Potential') {
-    tr.querySelector('.plan-type').value = 'Potential';
-    tr.querySelector('.plan-potential').value = defaults.facilityName || '';
-    togglePlanFacility(tr.querySelector('.plan-type'));
-  } else if (defaults.facilityName && !defaults.customerId) {
-    tr.querySelector('.plan-existing').value = '';
+    row.querySelector('.plan-type').value = 'Potential';
+    row.querySelector('.plan-potential').value = defaults.facilityName || '';
+    togglePlanFacility(row.querySelector('.plan-type'));
   }
-  tr.querySelector('.plan-notes').value = defaults.planNotes || '';
+  fillSubs();
+  if (defaults.subfacility) subSelect.value = defaults.subfacility;
+  row.querySelector('.plan-notes').value = defaults.planNotes || '';
+  return row;
 }
 
 function togglePlanFacility(select) {
-  const row = select.closest('tr');
+  const row = select.closest('.plan-facility-row');
   const isPotential = select.value === 'Potential';
   row.querySelector('.plan-existing').style.display = isPotential ? 'none' : 'block';
   row.querySelector('.plan-potential').style.display = isPotential ? 'block' : 'none';
+  row.querySelector('.plan-subfacility').style.display = isPotential ? 'none' : (row.querySelector('.plan-subfacility').options.length > 1 ? 'block' : 'none');
 }
 
 function renderWeeklyPlanView() {
@@ -2486,7 +2548,7 @@ function renderWeeklyPlanView() {
   state.textContent = already ? 'A plan has already been submitted for this week.' : 'No plan submitted for this week yet.';
   btn.disabled = already;
   btn.style.opacity = already ? '.5' : '1';
-  if (!document.getElementById('planRows').children.length && !already) addPlanRow();
+  if (!document.getElementById('planDays').children.length && !already) addPlanDay();
 }
 
 async function submitWeeklyPlan() {
@@ -2496,23 +2558,28 @@ async function submitWeeklyPlan() {
   if (!weekStarting) { showPlanMessage('Choose the Monday starting date for the plan.', true); return; }
   const weekDate = new Date(weekStarting + 'T00:00:00');
   if (weekDate.getDay() !== 1) { showPlanMessage('The week starting date must be a Monday.', true); return; }
-  const visits = [...document.querySelectorAll('#planRows tr')].map((row, i) => {
-    const customerType = row.querySelector('.plan-type').value;
-    const customerId = customerType === 'Existing' ? row.querySelector('.plan-existing').value : '';
-    const facilityName = customerType === 'Existing'
-      ? (customerDirectory.find(c => String(c.customerId) === String(customerId)) || {}).facilityName || ''
-      : row.querySelector('.plan-potential').value.trim();
-    return {
-      plannedDate: row.querySelector('.plan-date').value,
-      customerType, customerId, facilityName,
-      planNotes: row.querySelector('.plan-notes').value.trim()
-    };
+  const visits = [];
+  const dayGroups = [...document.querySelectorAll('#planDays .plan-day-group')];
+  dayGroups.forEach(dayGroup => {
+    const plannedDate = dayGroup.querySelector('.plan-day-date').value;
+    dayGroup.querySelectorAll('.plan-facility-row').forEach(row => {
+      const customerType = row.querySelector('.plan-type').value;
+      const customerId = customerType === 'Existing' ? row.querySelector('.plan-existing').value : '';
+      const facilityName = customerType === 'Existing'
+        ? (customerDirectory.find(c => String(c.customerId) === String(customerId)) || {}).facilityName || ''
+        : row.querySelector('.plan-potential').value.trim();
+      visits.push({
+        plannedDate, customerType, customerId, facilityName,
+        subfacility: customerType === 'Existing' ? row.querySelector('.plan-subfacility').value : '',
+        planNotes: row.querySelector('.plan-notes').value.trim()
+      });
+    });
   });
-  if (!visits.length) { showPlanMessage('Add at least one facility to the plan.', true); return; }
+  if (!visits.length) { showPlanMessage('Add at least one facility to your plan.', true); return; }
   for (let i = 0; i < visits.length; i++) {
     const v = visits[i];
-    if (!v.plannedDate || !v.facilityName || (v.customerType === 'Existing' && !v.customerId)) {
-      showPlanMessage(`Complete the date and facility details for planned visit ${i + 1}.`, true); return;
+    if (!v.plannedDate || !v.facilityName || !v.planNotes || (v.customerType === 'Existing' && !v.customerId)) {
+      showPlanMessage(`Complete the date, facility and required plan notes for planned visit ${i + 1}.`, true); return;
     }
     const day = new Date(v.plannedDate + 'T00:00:00');
     const diff = Math.round((day - weekDate) / 86400000);
@@ -2522,17 +2589,13 @@ async function submitWeeklyPlan() {
   btn.disabled = true; btn.textContent = 'Submitting…';
   try {
     const response = await fetch(SHEET_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: 'weeklyPlan', repName: currentProfile.name,
-        repEmail: user.email, weekStarting, visits
-      })
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'weeklyPlan', repName: currentProfile.name, repEmail: user.email, weekStarting, visits })
     });
     const result = await response.json();
     if (result.status !== 'success') throw new Error(result.message || 'The plan could not be submitted.');
     showPlanMessage(`Your weekly plan was submitted successfully (${result.rowsSaved} facilities).`, false);
-    document.getElementById('planRows').innerHTML = '';
+    document.getElementById('planDays').innerHTML = '';
     const json = await fetchSheet(SHEET_URL);
     weeklyPlans = parseTable(json.weeklyPlans || []);
     renderWeeklyPlanView();
@@ -2563,19 +2626,22 @@ function renderAvailabilityView() {
   if (!currentProfile) return;
   const isManagement = currentProfile.normalizedRole === 'management';
   document.getElementById('availabilityFormPanel').style.display = isManagement ? 'none' : 'block';
-  const records = isManagement ? repAvailability : repAvailability.filter(a =>
-    (a['Rep Email'] || '').toString().trim().toLowerCase() === currentProfile.email.toLowerCase()
-  );
+  document.getElementById('availabilityListTitle').textContent = isManagement ? '📄 Rep Unavailability Reports' : '📄 My Unavailability Reports';
+  const records = isManagement
+    ? repAvailability.filter(a => filterRep === 'All' || (a['Rep Name'] || '').toString().trim() === filterRep)
+    : repAvailability.filter(a =>
+        (a['Rep Email'] || '').toString().trim().toLowerCase() === currentProfile.email.toLowerCase()
+      );
   const list = document.getElementById('myAvailabilityList');
   if (!records.length) {
-    list.textContent = isManagement ? 'No availability reports have been submitted yet.' : 'No availability reports have been submitted under your account yet.';
+    list.textContent = isManagement ? 'No unavailability reports have been submitted yet.' : 'No unavailability reports have been submitted under your account yet.';
     return;
   }
   list.innerHTML = records.slice().sort((a,b) => String(b['Date'] || '').localeCompare(String(a['Date'] || ''))).map(a => {
-    const period = (a['Availability Type'] || '') === 'Partial Day'
+    const period = (a['Unavailability Type'] || '') === 'Partial Day'
       ? `${escapeHtml(a['Start Time'] || '')}–${escapeHtml(a['End Time'] || '')}` : 'All day';
     const repLabel = isManagement ? `<strong>${escapeHtml(a['Rep Name'] || '')}</strong> · ` : '';
-    return `<div style="padding:10px 0;border-bottom:1px solid var(--border);">${repLabel}<strong>${displayDate(a['Date'])}</strong> · ${escapeHtml(a['Availability Type'] || '')} · ${period}<br><span style="color:var(--text-muted);">${escapeHtml(a['Reason'] || '')}</span></div>`;
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--border);">${repLabel}<strong>${displayDate(a['Date'])}</strong> · ${escapeHtml(a['Unavailability Type'] || '')} · ${period}<br><span style="color:var(--text-muted);">${escapeHtml(a['Reason'] || '')}</span></div>`;
   }).join('');
 }
 
@@ -2601,8 +2667,8 @@ async function submitAvailability() {
         endTime: type === 'Partial Day' ? endTime : '', reason, additionalNotes: notes })
     });
     const result = await response.json();
-    if (result.status !== 'success') throw new Error(result.message || 'Availability report could not be submitted.');
-    showAvailabilityMessage('Your availability has been submitted.', false);
+    if (result.status !== 'success') throw new Error(result.message || 'Unavailability report could not be submitted.');
+    showAvailabilityMessage('Your unavailability has been submitted.', false);
     document.getElementById('availabilityReason').value = '';
     document.getElementById('availabilityNotes').value = '';
     const json = await fetchSheet(SHEET_URL);
@@ -2610,9 +2676,9 @@ async function submitAvailability() {
     renderAvailabilityView();
   } catch (err) {
     console.error('Availability submission:', err);
-    showAvailabilityMessage(err.message || 'Unable to submit availability.', true);
+    showAvailabilityMessage(err.message || 'Unable to submit unavailability.', true);
   } finally {
-    btn.disabled = false; btn.textContent = 'Submit availability';
+    btn.disabled = false; btn.textContent = 'Submit unavailability';
   }
 }
 
@@ -2633,7 +2699,7 @@ function showDashboardView(view) {
   const isModule = isPlan || isAvailability || isFieldVisit;
   document.getElementById('dashboardCanvas').style.display = (!isReview && !isModule) ? 'flex' : 'none';
   document.getElementById('filterBar').style.display = (!isReview && !isModule) ? 'flex' : 'none';
-  document.getElementById('repFilterBar').style.display = (!isReview && !isModule && currentProfile && currentProfile.normalizedRole === 'management') ? 'flex' : 'none';
+  document.getElementById('repFilterBar').style.display = ((!isModule && !isReview) || isAvailability || isReview) && currentProfile && currentProfile.normalizedRole === 'management' ? 'flex' : 'none';
   document.getElementById('thursdayReview').style.display = isReview ? 'flex' : 'none';
   document.getElementById('fieldVisitView').style.display = isFieldVisit ? 'block' : 'none';
   document.getElementById('weeklyPlanView').style.display = isPlan ? 'flex' : 'none';
@@ -2662,11 +2728,11 @@ function reviewDateRange() {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const monday = new Date(today);
   monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-  const thisThursday = new Date(monday);
-  thisThursday.setDate(monday.getDate() + 3);
-  const lastThursday = new Date(thisThursday);
-  lastThursday.setDate(thisThursday.getDate() - 7);
-  return { start: lastThursday, end: thisThursday };
+  const currentWednesday = new Date(monday);
+  currentWednesday.setDate(monday.getDate() + 2);
+  const previousThursday = new Date(currentWednesday);
+  previousThursday.setDate(currentWednesday.getDate() - 6);
+  return { start: previousThursday, end: currentWednesday };
 }
 
 function sameDay(a, b) { return !!a && !!b && a.getTime() === b.getTime(); }
@@ -2717,16 +2783,16 @@ function renderThursdayReview() {
     const repEmail = repProfile ? (repProfile.email || '').toString().trim().toLowerCase() : '';
     const hasFullDayAvailability = !!plannedDate && repAvailability.some(a =>
       (a['Rep Email'] || '').toString().trim().toLowerCase() === repEmail &&
-      (a['Availability Type'] || '').toString().trim().toLowerCase() === 'full day' &&
+      (a['Unavailability Type'] || '').toString().trim().toLowerCase() === 'full day' &&
       sameDay(dateOnly(a['Date']), plannedDate)
     );
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const status = completed ? 'Visited'
       : inProgress ? 'In Progress'
-      : hasFullDayAvailability ? 'Availability Reported'
+      : hasFullDayAvailability ? 'Unavailability Reported'
       : plannedDate && plannedDate > today ? 'Pending'
-      : plannedDate && (plannedDate.getDay() === 4 || today.getDay() === 4) ? 'Not Visited'
+      : plannedDate && plannedDate < today ? 'Not Visited'
       : 'Awaiting Thursday Review';
     return { rep, plan, actual, status };
   }).sort((a,b) => a.rep.localeCompare(b.rep) || (dateOnly(a.plan['Planned Date']) - dateOnly(b.plan['Planned Date'])));
@@ -2737,7 +2803,7 @@ function renderThursdayReview() {
     progress: rows.filter(r => r.status === 'In Progress').length,
     pending: rows.filter(r => r.status === 'Pending').length,
     missed: rows.filter(r => r.status === 'Not Visited').length,
-    availability: rows.filter(r => r.status === 'Availability Reported').length,
+    availability: rows.filter(r => r.status === 'Unavailability Reported').length,
     awaiting: rows.filter(r => r.status === 'Awaiting Thursday Review').length
   };
   const cards = [
@@ -2745,7 +2811,7 @@ function renderThursdayReview() {
     ['Visited', counts.visited, '#1E9E55'],
     ['In Progress', counts.progress, '#D18A00'],
     ['Pending', counts.pending, '#64748B'],
-    ['Availability Reported', counts.availability, '#2563EB'],
+    ['Unavailability Reported', counts.availability, '#2563EB'],
     ['Not Visited', counts.missed, '#D64545'],
     ['Awaiting Thursday Review', counts.awaiting, '#64748B']
   ];
@@ -2755,7 +2821,7 @@ function renderThursdayReview() {
   const empty = document.getElementById('reviewEmpty');
   empty.style.display = rows.length ? 'none' : 'block';
   body.innerHTML = rows.map(r => {
-    const color = r.status === 'Visited' ? '#1E9E55' : r.status === 'In Progress' ? '#B7791F' : r.status === 'Pending' ? '#64748B' : r.status === 'Availability Reported' ? '#2563EB' : r.status === 'Awaiting Thursday Review' ? '#64748B' : '#D64545';
+    const color = r.status === 'Visited' ? '#1E9E55' : r.status === 'In Progress' ? '#B7791F' : r.status === 'Pending' ? '#64748B' : r.status === 'Unavailability Reported' ? '#2563EB' : r.status === 'Awaiting Thursday Review' ? '#64748B' : '#D64545';
     const actualDate = r.actual ? displayDate(r.actual['Date'] || r.actual['Timestamp']) : '—';
     return `<tr style="border-bottom:1px solid var(--border);">
       <td style="padding:10px 9px;">${escapeHtml(r.rep)}</td>
@@ -2841,6 +2907,7 @@ function toggleRep(el) {
   const filtered = applyFilters(allRows);
   filtered.length ? render(filtered) : showEmpty();
   if (document.getElementById('thursdayReview').style.display !== 'none') renderThursdayReview();
+  if (document.getElementById('availabilityView').style.display !== 'none') renderAvailabilityView();
 }
  
 function buildRepChips(rows) {
