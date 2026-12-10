@@ -603,6 +603,359 @@ header {
   .kpi-row[style*="repeat(7"] { grid-template-columns: repeat(2, 1fr) !important; }
   .kpi-row[style*="repeat(6"] { grid-template-columns: repeat(2, 1fr) !important; }
 }
+
+/* Embedded field visit form styles */
+
+:root {
+  --bg:         #F3F0FA;
+  --surface:    #FFFFFF;
+  --surface2:   #EDE8F7;
+  --border:     rgba(115, 64, 220, 0.18);
+  --primary:    #7340DC;
+  --primary-lt: #9B6BF5;
+  --primary-dk: #5828C4;
+  --primary-dim:rgba(115, 64, 220, 0.08);
+  --green:      #1E9E55;
+  --green-dim:  rgba(30,158,85,0.1);
+  --red:        #E53935;
+  --text:       #1A0A3B;
+  --text-muted: #5E4A8A;
+  --text-dim:   #A090C0;
+  --font:       'Outfit', sans-serif;
+  --mono:       'JetBrains Mono', monospace;
+  --r:          14px;
+  --shadow:     0 4px 24px rgba(115,64,220,0.10);
+}
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, var(--primary-dk) 0%, var(--primary) 60%, #9B6BF5 100%);
+  padding: 18px 20px 24px;
+  position: relative; overflow: hidden;
+}
+.header::before {
+  content:''; position:absolute; inset:0;
+  background-image:
+    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%),
+    radial-gradient(circle at 20% 80%, rgba(255,255,255,0.05) 0%, transparent 40%);
+}
+.header-inner {
+  position:relative; z-index:1;
+  display:flex; align-items:center; gap:12px;
+}
+.logo-badge {
+  width:44px; height:44px; border-radius:11px;
+  background:rgba(255,255,255,0.15); backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,0.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; flex-shrink:0;
+}
+.header-text .brand { font-size:13px; font-weight:800; letter-spacing:0.08em; color:#fff; }
+.header-text .sub   { font-size:11px; color:rgba(255,255,255,0.65); letter-spacing:0.04em; margin-top:1px; }
+
+/* ── STEP INDICATOR ── */
+.steps-wrap {
+  position:relative; z-index:1;
+  display:flex; align-items:center; gap:0;
+  margin-top:18px;
+}
+.step-item {
+  display:flex; align-items:center; gap:8px; flex:1;
+}
+.step-circle {
+  width:28px; height:28px; border-radius:50%;
+  background:rgba(255,255,255,0.2); border:2px solid rgba(255,255,255,0.4);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:#fff; flex-shrink:0;
+  transition: all 0.3s;
+}
+.step-circle.active  { background:#fff; color:var(--primary); border-color:#fff; }
+.step-circle.done    { background:rgba(30,158,85,0.8); border-color:rgba(30,158,85,0.9); }
+.step-info { flex:1; }
+.step-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:rgba(255,255,255,0.6); }
+.step-label.active { color:#fff; }
+.step-desc  { font-size:11px; color:rgba(255,255,255,0.5); margin-top:1px; }
+.step-desc.active { color:rgba(255,255,255,0.8); }
+.step-connector {
+  width:24px; height:2px;
+  background:rgba(255,255,255,0.2); flex-shrink:0; margin:0 4px;
+}
+
+/* ── FORM BODY ── */
+.form-body {
+  padding:20px 16px 0;
+  max-width:540px; margin:0 auto;
+}
+
+/* ── TIME BANNER ── */
+.time-banner {
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:14px 16px;
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.time-banner-ico {
+  width:40px; height:40px; border-radius:10px;
+  background:var(--primary-dim);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+}
+.time-banner-info { flex:1; }
+.time-banner-lbl  { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); }
+.time-banner-val  { font-size:20px; font-weight:800; color:var(--primary); font-family:var(--mono); margin-top:2px; }
+.time-banner-date { font-size:11px; color:var(--text-dim); margin-top:1px; }
+
+/* ── SECTION ── */
+.section {
+  background:var(--surface);
+  border-radius:var(--r);
+  border:1px solid var(--border);
+  margin-bottom:14px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  animation:riseUp 0.35s ease both;
+}
+.section-hdr {
+  padding:12px 16px;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:8px;
+}
+.section-ico { font-size:16px; }
+.section-ttl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); }
+.section-body { padding:14px 16px; display:flex; flex-direction:column; gap:14px; }
+
+/* ── FIELD ── */
+.field { display:flex; flex-direction:column; gap:5px; }
+.field-label { font-size:12px; font-weight:600; color:var(--text-muted); letter-spacing:0.02em; }
+.field-label .req { color:var(--primary); margin-left:2px; }
+
+.field-input, .field-select, .field-textarea {
+  width:100%; background:var(--bg);
+  border:1.5px solid var(--border); border-radius:10px;
+  padding:11px 14px; font-family:var(--font); font-size:15px;
+  color:var(--text); outline:none;
+  transition:border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance:none;
+}
+.field-input:focus, .field-select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(115,64,220,0.1); }
+.field-input::placeholder { color:var(--text-dim); }
+.field-textarea {
+  resize:vertical;
+  min-height:100px;
+  height:110px;
+  line-height:1.5;
+}
+.field-textarea:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(115,64,220,0.1);
+}
+
+/* ── SEARCHABLE FACILITY ── */
+.search-wrap { position:relative; }
+.search-input-wrap { position:relative; display:flex; align-items:center; }
+.search-input-wrap .search-ico { position:absolute; left:12px; font-size:16px; pointer-events:none; color:var(--text-dim); }
+.facility-input {
+  width:100%; background:var(--bg);
+  border:1.5px solid var(--border); border-radius:10px;
+  padding:11px 14px 11px 38px; font-family:var(--font); font-size:15px;
+  color:var(--text); outline:none;
+  transition:border-color 0.2s, box-shadow 0.2s; -webkit-appearance:none;
+}
+.facility-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(115,64,220,0.1); }
+.facility-input::placeholder { color:var(--text-dim); }
+.facility-clear { position:absolute; right:12px; background:none; border:none; cursor:pointer; color:var(--text-dim); font-size:18px; line-height:1; display:none; padding:0; }
+.facility-dropdown {
+  position:absolute; top:calc(100% + 4px); left:0; right:0;
+  background:var(--surface); border:1.5px solid var(--border); border-radius:10px;
+  box-shadow:0 8px 32px rgba(115,64,220,0.15); z-index:100;
+  max-height:240px; overflow-y:auto; display:none;
+}
+.facility-dropdown.open { display:block; }
+.facility-option {
+  padding:11px 14px; font-size:14px; color:var(--text);
+  cursor:pointer; border-bottom:1px solid rgba(115,64,220,0.06);
+  transition:background 0.15s;
+}
+.facility-option:last-child { border-bottom:none; }
+.facility-option:hover, .facility-option.focused { background:var(--primary-dim); color:var(--primary); }
+.facility-option mark { background:rgba(115,64,220,0.15); color:var(--primary); border-radius:2px; font-style:normal; font-weight:700; }
+.facility-empty { padding:16px; text-align:center; font-size:13px; color:var(--text-dim); }
+.selected-facility {
+  display:none; align-items:center; justify-content:space-between;
+  background:var(--primary-dim); border:1.5px solid rgba(115,64,220,0.25);
+  border-radius:10px; padding:11px 14px; gap:10px;
+}
+.selected-facility.show { display:flex; }
+.selected-fac-name { font-size:14px; font-weight:600; color:var(--primary); flex:1; }
+.selected-fac-change { font-size:11px; font-weight:600; color:var(--primary-lt); cursor:pointer; text-decoration:underline; white-space:nowrap; background:none; border:none; font-family:var(--font); }
+
+/* ── TOGGLE ── */
+.toggle-row { display:flex; gap:8px; }
+.toggle-opt {
+  flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
+  padding:11px 10px; border-radius:10px; border:1.5px solid var(--border);
+  cursor:pointer; font-size:14px; font-weight:500; color:var(--text-muted);
+  transition:all 0.18s ease; user-select:none;
+}
+.toggle-opt input { display:none; }
+.toggle-opt:has(input:checked) { background:var(--primary-dim); border-color:var(--primary); color:var(--primary); font-weight:700; }
+.toggle-opt .opt-ico { font-size:16px; }
+
+/* ── CHECKBOXES ── */
+.check-grid { display:flex; flex-direction:column; gap:8px; }
+.check-item {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:10px; border:1.5px solid var(--border);
+  cursor:pointer; transition:all 0.15s; user-select:none;
+}
+.check-item input { display:none; }
+.check-item:has(input:checked) { background:var(--primary-dim); border-color:var(--primary); }
+.check-box {
+  width:20px; height:20px; border-radius:6px; border:2px solid var(--border);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  transition:all 0.15s; background:var(--bg);
+}
+.check-item:has(input:checked) .check-box { background:var(--primary); border-color:var(--primary); }
+.check-box svg { display:none; }
+.check-item:has(input:checked) .check-box svg { display:block; }
+.check-lbl { font-size:14px; color:var(--text); flex:1; line-height:1.3; }
+.check-item:has(input:checked) .check-lbl { color:var(--primary); font-weight:600; }
+
+/* ── MAP HINT ── */
+.map-hint {
+  font-size:12px; color:var(--text-dim); line-height:1.6; margin-top:2px;
+  padding:8px 10px; background:rgba(115,64,220,0.04);
+  border-radius:8px; border-left:3px solid var(--primary-dim);
+}
+
+/* ── SUMMARY CARD (Step 2) ── */
+.summary-card {
+  background:var(--primary-dim);
+  border:1.5px solid rgba(115,64,220,0.2);
+  border-radius:var(--r); padding:14px 16px;
+  margin-bottom:14px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.summary-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:4px; }
+.summary-row   { display:flex; gap:8px; align-items:center; font-size:13px; }
+.summary-key   { color:var(--text-muted); min-width:80px; }
+.summary-val   { color:var(--text); font-weight:600; }
+
+/* ── SUBMIT ── */
+.submit-wrap { padding:0 16px 20px; max-width:540px; margin:0 auto; }
+.btn-submit {
+  width:100%;
+  background:linear-gradient(135deg, var(--primary-dk), var(--primary));
+  color:#fff; border:none; border-radius:var(--r);
+  padding:16px; font-family:var(--font); font-size:16px; font-weight:700;
+  cursor:pointer; letter-spacing:0.02em;
+  box-shadow:0 6px 24px rgba(115,64,220,0.35);
+  transition:opacity 0.2s, transform 0.15s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-submit:active  { transform:scale(0.98); opacity:0.9; }
+.btn-submit:disabled { opacity:0.6; cursor:not-allowed; }
+
+.btn-outline {
+  width:100%; background:transparent;
+  color:var(--primary); border:1.5px solid var(--primary);
+  border-radius:var(--r); padding:14px;
+  font-family:var(--font); font-size:15px; font-weight:700;
+  cursor:pointer; letter-spacing:0.02em;
+  transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin-bottom:10px;
+}
+.btn-outline:hover { background:var(--primary-dim); }
+
+/* ── SUCCESS ── */
+.success-screen {
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  min-height:70vh; padding:40px 24px; text-align:center;
+  animation:riseUp 0.4s ease;
+}
+.success-screen.show { display:flex; }
+.success-ico {
+  width:80px; height:80px; border-radius:50%;
+  background:var(--green-dim); border:2px solid rgba(30,158,85,0.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:38px; margin-bottom:20px;
+}
+.success-ttl  { font-size:22px; font-weight:800; color:var(--text); margin-bottom:8px; }
+.success-sub  { font-size:14px; color:var(--text-muted); line-height:1.6; max-width:280px; margin-bottom:28px; }
+.btn-another  {
+  background:var(--primary); color:#fff; border:none; border-radius:12px;
+  padding:14px 32px; font-family:var(--font); font-size:15px; font-weight:700;
+  cursor:pointer; box-shadow:0 4px 16px rgba(115,64,220,0.3);
+}
+
+/* ── OVERLAYS ── */
+.submitting-veil {
+  display:none; position:fixed; inset:0;
+  background:rgba(243,240,250,0.85); backdrop-filter:blur(4px);
+  z-index:500; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+}
+.submitting-veil.show { display:flex; }
+.spinner {
+  width:36px; height:36px;
+  border:3px solid rgba(115,64,220,0.15); border-top-color:var(--primary);
+  border-radius:50%; animation:spin 0.75s linear infinite;
+}
+.spinner-lbl { font-size:13px; color:var(--text-muted); font-family:var(--mono); }
+
+.toast {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+  background:var(--red); color:#fff; padding:12px 20px; border-radius:10px;
+  font-size:13px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,0.2);
+  z-index:999; transition:transform 0.3s ease; white-space:normal; text-align:center; max-width:90vw;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+@keyframes spin    { to { transform:rotate(360deg); } }
+@keyframes riseUp  { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── LOCATION BUTTON ─────────────────────────────── */
+.btn-location {
+  width:100%; background:var(--green);
+  color:#fff; border:none; border-radius:10px;
+  padding:13px 16px; font-family:var(--font); font-size:15px; font-weight:700;
+  cursor:pointer; letter-spacing:0.02em;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  box-shadow:0 4px 16px rgba(30,158,85,0.3);
+  transition:opacity 0.2s, transform 0.15s;
+}
+.btn-location:active   { transform:scale(0.98); opacity:0.9; }
+.btn-location:disabled { opacity:0.6; cursor:not-allowed; }
+
+.location-success {
+  display:none; align-items:center; gap:10px;
+  background:var(--green-dim);
+  border:1.5px solid rgba(30,158,85,0.25);
+  border-radius:10px; padding:11px 14px;
+}
+.location-success.show { display:flex; }
+.location-success-txt { font-size:13px; font-weight:600; color:var(--green); flex:1; line-height:1.4; }
+.location-retry {
+  font-size:11px; font-weight:600; color:var(--text-muted);
+  cursor:pointer; text-decoration:underline;
+  background:none; border:none; font-family:var(--font);
+}
+.location-error {
+  font-size:12px; color:var(--red);
+  background:rgba(229,57,53,0.07);
+  border-radius:8px; padding:9px 12px;
+  display:none; border-left:3px solid var(--red); margin-top:6px;
+}
+.location-error.show { display:block; }
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(115,64,220,0.2); border-radius:2px; }
+
+#fieldVisitView { display:none; }
 </style>
 </head>
 <body>
@@ -713,7 +1066,345 @@ header {
 <div class="filter-bar" id="viewTabs" style="display:none; border-bottom:none; padding-bottom:0;">
   <div class="filter-chips">
     <div class="chip active" id="dashboardTab" onclick="showDashboardView('dashboard')">Field Dashboard</div>
+    <div class="chip" id="fieldVisitTab" onclick="showDashboardView('fieldVisit')">Log Field Visit</div>
+    <div class="chip" id="planTab" onclick="showDashboardView('plan')">Weekly Visit Plan</div>
+    <div class="chip" id="availabilityTab" onclick="showDashboardView('availability')">Report Availability</div>
     <div class="chip" id="reviewTab" onclick="showDashboardView('review')">Thursday Review</div>
+  </div>
+</div>
+
+<!-- ── FIELD VISIT FORM (integrated into this single page) ── -->
+<div id="fieldVisitView">
+
+
+<div class="submitting-veil" id="submittingVeil">
+  <div class="spinner"></div>
+  <div class="spinner-lbl" id="submittingLbl">Saving…</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-badge">🦄</div>
+    <div class="header-text">
+      <div class="brand">ASCEND LIFESCIENCES</div>
+      <div class="sub">Field Visit Report</div>
+    </div>
+  </div>
+  <div class="steps-wrap">
+    <div class="step-item">
+      <div class="step-circle active" id="circle1">1</div>
+      <div class="step-info">
+        <div class="step-label active" id="label1">Arrival</div>
+        <div class="step-desc active" id="desc1">On arrival at facility</div>
+      </div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item">
+      <div class="step-circle" id="circle2">2</div>
+      <div class="step-info">
+        <div class="step-label" id="label2">Departure</div>
+        <div class="step-desc" id="desc2">On leaving facility</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     STEP 1 — ARRIVAL
+════════════════════════════════════════ -->
+<div id="step1">
+<div class="form-body">
+
+  <!-- Auto time banner -->
+  <div class="time-banner">
+    <div class="time-banner-ico">🕐</div>
+    <div class="time-banner-info">
+      <div class="time-banner-lbl">Arrival Time</div>
+      <div class="time-banner-val" id="arrivalDisplay">--:--</div>
+      <div class="time-banner-date" id="arrivalDate">--</div>
+    </div>
+  </div>
+
+  <!-- Rep Info -->
+  <div class="section" style="animation-delay:0.05s">
+    <div class="section-hdr"><span class="section-ico">👤</span><span class="section-ttl">Rep Information</span></div>
+    <div class="section-body">
+      <div class="field">
+        <label class="field-label">Rep Name <span class="req">*</span></label>
+        <select class="field-select" id="repName">
+          <option value="">Select your name…</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Facility -->
+  <div class="section" style="animation-delay:0.1s">
+    <div class="section-hdr"><span class="section-ico">🏥</span><span class="section-ttl">Facility</span></div>
+    <div class="section-body">
+
+      <div class="field">
+        <label class="field-label">New or Potential Customer? <span class="req">*</span></label>
+        <div class="toggle-row">
+          <label class="toggle-opt">
+            <input type="radio" name="newCustomer" value="Yes" onchange="toggleNewCustomer(this)">
+            <span class="opt-ico">⭐</span> Yes
+          </label>
+          <label class="toggle-opt">
+            <input type="radio" name="newCustomer" value="No" checked onchange="toggleNewCustomer(this)">
+            <span class="opt-ico">✅</span> No
+          </label>
+        </div>
+      </div>
+
+      <!-- Existing customer — searchable -->
+      <div class="field" id="facilitySearchField">
+        <label class="field-label">Facility Name <span class="req">*</span></label>
+        <div class="search-wrap">
+          <div class="selected-facility" id="selectedFacility">
+            <span class="selected-fac-name" id="selectedFacName"></span>
+            <button class="selected-fac-change" onclick="clearFacility()">Change</button>
+          </div>
+          <div class="search-input-wrap" id="facilitySearchWrap">
+            <span class="search-ico">🔍</span>
+            <input type="text" class="facility-input" id="facilitySearch"
+                   placeholder="Search facility name…"
+                   autocomplete="off" autocorrect="off" spellcheck="false">
+            <button class="facility-clear" id="facilityClear" onclick="clearSearch()">✕</button>
+          </div>
+          <div class="facility-dropdown" id="facilityDropdown">
+            <div class="facility-empty">Loading facilities…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- New customer — type name -->
+      <div class="field" id="newCustomerNameField" style="display:none">
+        <label class="field-label">Customer Name <span class="req">*</span></label>
+        <input type="text" class="field-input" id="newCustomerName" placeholder="Enter new customer name…">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Facility Type <span class="req">*</span></label>
+        <select class="field-select" id="facilityType">
+          <option value="">Select type…</option>
+          <option>Institution</option>
+          <option>Retail</option>
+          <option>Wholesale</option>
+          <option>Individual</option>
+          <option>Prescriber</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Location -->
+  <div class="section" style="animation-delay:0.15s">
+    <div class="section-hdr"><span class="section-ico">📍</span><span class="section-ttl">Current Location</span></div>
+    <div class="section-body">
+      <div class="field">
+
+        <!-- Success state -->
+        <div class="location-success" id="locationSuccess">
+          <span style="font-size:20px">📍</span>
+          <span class="location-success-txt" id="locationSuccessTxt">Location captured</span>
+          <button class="location-retry" onclick="retryLocation()">Retry</button>
+        </div>
+
+        <!-- Button state -->
+        <button class="btn-location" id="locationBtn" onclick="getLocation()">
+          <span>📍</span> <span id="locationBtnTxt">Get My Current Location</span>
+        </button>
+
+        <div class="location-error" id="locationError"></div>
+
+        <!-- Hidden field stores the generated maps link -->
+        <input type="hidden" id="mapLink">
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- /form-body -->
+
+<div class="submit-wrap">
+  <button class="btn-submit" id="step1Btn" onclick="goToStep2()">
+    <span>I'm at the facility →</span>
+  </button>
+</div>
+</div><!-- /step1 -->
+
+
+<!-- ════════════════════════════════════════
+     STEP 2 — DEPARTURE
+════════════════════════════════════════ -->
+<div id="step2" style="display:none">
+<div class="form-body">
+
+  <!-- Arrival summary -->
+  <div class="summary-card">
+    <div class="summary-title">📋 Arrival Summary</div>
+    <div class="summary-row"><span class="summary-key">Rep</span><span class="summary-val" id="sumRep">—</span></div>
+    <div class="summary-row"><span class="summary-key">Facility</span><span class="summary-val" id="sumFacility">—</span></div>
+    <div class="summary-row"><span class="summary-key">Arrived</span><span class="summary-val" id="sumArrival">—</span></div>
+  </div>
+
+  <!-- Auto departure time banner -->
+  <div class="time-banner">
+    <div class="time-banner-ico">🕐</div>
+    <div class="time-banner-info">
+      <div class="time-banner-lbl">Departure Time</div>
+      <div class="time-banner-val" id="departureDisplay">--:--</div>
+      <div class="time-banner-date" id="departureDate">--</div>
+    </div>
+  </div>
+
+  <!-- Visit Details -->
+  <div class="section" style="animation-delay:0.05s">
+    <div class="section-hdr"><span class="section-ico">🎯</span><span class="section-ttl">Visit Details</span></div>
+    <div class="section-body">
+
+      <div class="field">
+        <label class="field-label">Purpose of Visit <span class="req">*</span></label>
+        <div class="check-grid">
+          <label class="check-item">
+            <input type="checkbox" name="purpose" value="Product Promotion">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="check-lbl">Product Promotion</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="purpose" value="Sales & Order Generation">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="check-lbl">Sales &amp; Order Generation</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="purpose" value="Customer Relationship Management">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="check-lbl">Customer Relationship Management</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="purpose" value="Product Education & Training">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="check-lbl">Product Education &amp; Training</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="purpose" value="Distribution & Supply Follow-up">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="check-lbl">Distribution &amp; Supply Follow-up</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="purpose" value="Payment Collection">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="check-lbl">Payment Collection</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" name="purpose" value="New Customer Acquisition">
+            <div class="check-box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="check-lbl">New Customer Acquisition</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Did this visit result in an Order? <span class="req">*</span></label>
+        <div class="toggle-row">
+          <label class="toggle-opt">
+            <input type="radio" name="order" value="Yes">
+            <span class="opt-ico">🛒</span> Yes
+          </label>
+          <label class="toggle-opt">
+            <input type="radio" name="order" value="No" checked>
+            <span class="opt-ico">❌</span> No
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Visit Notes <span style="color:var(--text-dim);font-weight:400;">(Optional)</span></label>
+        <textarea
+          class="field-textarea"
+          id="visitNotes"
+          placeholder="Add any important observations, discussions, customer feedback, challenges, or follow-up actions..."
+        ></textarea>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /form-body -->
+
+<div class="submit-wrap">
+  <button class="btn-submit" id="submitBtn" onclick="submitForm()">
+    <span>Submit Visit Report</span> <span>→</span>
+  </button>
+  <button class="btn-outline" onclick="backToStep1()">← Back to Arrival</button>
+</div>
+</div><!-- /step2 -->
+
+
+<!-- ── SUCCESS ── -->
+<div class="success-screen" id="successScreen">
+  <div class="success-ico">✅</div>
+  <div class="success-ttl">Visit Submitted!</div>
+  <div class="success-sub">Your field visit has been recorded successfully. Keep up the great work!</div>
+  <button class="btn-another" onclick="resetForm()">Log Another Visit</button>
+</div>
+
+
+</div>
+
+<!-- ── WEEKLY VISIT PLAN ── -->
+<div id="weeklyPlanView" class="canvas" style="display:none;">
+  <div class="panel" style="padding:18px 20px;">
+    <div class="panel-hdr"><span class="panel-ttl">🗓️ Weekly Visit Plan</span><span id="planWeekLabel" class="panel-badge"></span></div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Submit one plan for the coming Monday to Friday. Once submitted, the plan cannot be edited; contact management if a correction is needed.</p>
+    <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px;">
+      <label style="font-size:12px;color:var(--text-muted);">Week starting (Monday)<br><input id="planWeekStarting" type="date" onchange="updatePlanWeekLabel();renderWeeklyPlanView();" style="margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></label>
+      <button class="chip active" type="button" onclick="setNextPlanWeek()">Next working week</button>
+      <span id="planSubmissionState" style="font-size:12px;color:var(--text-muted);"></span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;min-width:760px;font-size:12px;">
+        <thead><tr style="text-align:left;background:var(--surface2);color:var(--text-muted);">
+          <th style="padding:9px;">Planned Date</th><th style="padding:9px;">Customer Type</th><th style="padding:9px;">Facility</th><th style="padding:9px;">Plan Notes</th><th style="padding:9px;"></th>
+        </tr></thead><tbody id="planRows"></tbody>
+      </table>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <button class="chip" type="button" onclick="addPlanRow()">＋ Add facility</button>
+      <button id="submitPlanBtn" class="chip active" type="button" onclick="submitWeeklyPlan()">Submit weekly plan</button>
+    </div>
+    <div id="planMessage" role="status" style="margin-top:12px;font-size:13px;"></div>
+  </div>
+  <div class="panel" style="padding:18px 20px;">
+    <div class="panel-hdr"><span class="panel-ttl">📄 My Submitted Plans</span></div>
+    <div id="myPlansList" style="font-size:12px;color:var(--text-muted);">No plans loaded.</div>
+  </div>
+</div>
+
+<!-- ── REPORT AVAILABILITY ── -->
+<div id="availabilityView" class="canvas" style="display:none;">
+  <div class="panel" id="availabilityFormPanel" style="padding:18px 20px;">
+    <div class="panel-hdr"><span class="panel-ttl">🕒 Report Availability</span></div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Let management know in advance when you will be unavailable for field visits. Full Day reports can be matched automatically in Thursday Review. Partial Day reports are recorded for management, but cannot automatically excuse a planned visit because the weekly plan currently records dates, not visit times.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;max-width:850px;">
+      <label style="font-size:12px;color:var(--text-muted);">Date<br><input id="availabilityDate" type="date" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></label>
+      <label style="font-size:12px;color:var(--text-muted);">Availability type<br><select id="availabilityType" onchange="toggleAvailabilityTimes()" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"><option value="Full Day">Full Day</option><option value="Partial Day">Partial Day</option></select></label>
+      <label class="availability-time" style="font-size:12px;color:var(--text-muted);display:none;">Start time<br><input id="availabilityStart" type="time" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></label>
+      <label class="availability-time" style="font-size:12px;color:var(--text-muted);display:none;">End time<br><input id="availabilityEnd" type="time" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></label>
+      <label style="font-size:12px;color:var(--text-muted);grid-column:1/-1;">Reason<br><input id="availabilityReason" type="text" maxlength="200" placeholder="Briefly explain why you will be unavailable" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></label>
+      <label style="font-size:12px;color:var(--text-muted);grid-column:1/-1;">Additional notes (optional)<br><textarea id="availabilityNotes" rows="3" maxlength="500" style="width:100%;margin-top:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);"></textarea></label>
+    </div>
+    <div style="margin-top:14px;"><button id="submitAvailabilityBtn" class="chip active" type="button" onclick="submitAvailability()">Submit availability</button></div>
+    <div id="availabilityMessage" role="status" style="margin-top:12px;font-size:13px;"></div>
+  </div>
+  <div class="panel" style="padding:18px 20px;">
+    <div class="panel-hdr"><span class="panel-ttl">📄 My Availability Reports</span></div>
+    <div id="myAvailabilityList" style="font-size:12px;color:var(--text-muted);">No availability reports loaded.</div>
   </div>
 </div>
 
@@ -725,7 +1416,7 @@ header {
       <span id="reviewPeriod" style="font-size:11px;color:var(--text-muted);font-family:var(--mono);"></span>
     </div>
     <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Compares each planned facility with recorded field visits from last Thursday through this Thursday, inclusive.</p>
-    <div id="reviewSummary" class="kpi-row" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px;"></div>
+    <div id="reviewSummary" class="kpi-row" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px;"></div>
     <div style="overflow-x:auto;">
       <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:760px;">
         <thead><tr style="text-align:left;background:var(--surface2);color:var(--text-muted);">
@@ -818,6 +1509,617 @@ header {
 </div><!-- /canvas -->
  
 <script>
+
+// ─────────────────────────────────────────────────────
+// CONFIG
+// ─────────────────────────────────────────────────────
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby4svA_4IY9PUiLolMOIJXj322588Y6AdWUWtgtbcjYQvbWAtAKaEoW1PA2T4CdjrTp7g/exec';
+
+// ─────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────
+let allFacilities    = [];
+let allCustomerDirectory = [];
+let selectedCustomerId = '';
+let selectedFacility = '';
+let focusedIndex     = -1;
+let arrivalTime      = null;
+let arrivalDate      = null;
+let clockTimer       = null;
+let dataLoaded       = false;
+let visitId          = null;
+
+// ─────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  loadRepsAndFacilities();
+
+  document.getElementById('facilitySearch').addEventListener('input', onFacilitySearch);
+  document.getElementById('facilitySearch').addEventListener('keydown', onFacilityKeydown);
+  document.getElementById('facilitySearch').addEventListener('focus', () => {
+    if (allFacilities.length) showDropdown(filterFacilities(document.getElementById('facilitySearch').value));
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search-wrap')) closeDropdown();
+  });
+
+  // Restore saved state if page was reloaded on step 2
+  // Check both localStorage and sessionStorage for redundancy
+  const savedStep = localStorage.getItem('ascend_step') || sessionStorage.getItem('ascend_step');
+  const savedData = localStorage.getItem('ascend_data') || sessionStorage.getItem('ascend_data');
+
+  if (savedStep === '2' && savedData) {
+    try {
+      const d            = JSON.parse(savedData);
+      const savedArrival = new Date(d.arrivalDateISO);
+      const hoursSince   = (new Date() - savedArrival) / (1000 * 60 * 60);
+
+      // Discard if older than 24 hours
+      if (hoursSince > 24) {
+        clearSavedState();
+        captureArrivalTime();
+        startLiveClock();
+        return;
+      }
+
+      arrivalDate      = savedArrival;
+      arrivalTime      = d.arrivalTime;
+      selectedFacility = d.facility || '';
+      selectedCustomerId = d.customerId || '';
+      capturedLat      = d.capturedLat || null;
+      capturedLng      = d.capturedLng || null;
+      visitId          = d.visitId || null;
+      if (d.mapLink) document.getElementById('mapLink').value = d.mapLink;
+
+      document.getElementById('sumRep').textContent      = d.repName;
+      document.getElementById('sumFacility').textContent = d.facility;
+      document.getElementById('sumArrival').textContent  = d.arrivalTime;
+
+      document.getElementById('step1').style.display = 'none';
+      document.getElementById('step2').style.display = 'block';
+
+      document.getElementById('circle1').classList.remove('active');
+      document.getElementById('circle1').classList.add('done');
+      document.getElementById('circle1').textContent = '✓';
+      document.getElementById('label1').classList.remove('active');
+      document.getElementById('desc1').classList.remove('active');
+      document.getElementById('circle2').classList.add('active');
+      document.getElementById('label2').classList.add('active');
+      document.getElementById('desc2').classList.add('active');
+
+      captureDepartureTime();
+      clockTimer = setInterval(() => captureDepartureTime(), 1000);
+
+      showToast('Your arrival details were restored after the page reloaded.');
+      return;
+    } catch(e) {
+      clearSavedState();
+    }
+  }
+
+  // Normal step 1 start
+  captureArrivalTime();
+  startLiveClock();
+});
+
+// ─────────────────────────────────────────────────────
+// TIME CAPTURE
+// ─────────────────────────────────────────────────────
+function captureArrivalTime() {
+  const now    = new Date();
+  arrivalTime  = formatTime(now);
+  arrivalDate  = now;
+  document.getElementById('arrivalDisplay').textContent = arrivalTime;
+  document.getElementById('arrivalDate').textContent    = formatDate(now);
+}
+
+function startLiveClock() {
+  // Show live clock for arrival (updates every second until Step 2)
+  clockTimer = setInterval(() => {
+    if (document.getElementById('step1').style.display !== 'none') {
+      const now = new Date();
+      document.getElementById('arrivalDisplay').textContent = formatTime(now);
+      document.getElementById('arrivalDate').textContent    = formatDate(now);
+    }
+  }, 1000);
+}
+
+function captureDepartureTime() {
+  const now = new Date();
+  document.getElementById('departureDisplay').textContent = formatTime(now);
+  document.getElementById('departureDate').textContent    = formatDate(now);
+  return now;
+}
+
+function formatTime(d) {
+  return d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('en-GB', { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
+}
+
+// ─────────────────────────────────────────────────────
+// LOAD REPS & FACILITIES
+// ─────────────────────────────────────────────────────
+async function loadRepsAndFacilities() {
+  try {
+    const res  = await fetch(WEB_APP_URL);
+    const json = await res.json();
+
+    if (json.reps && json.reps.length) populateReps(json.reps);
+    allCustomerDirectory = Array.isArray(json.customerDirectory) ? json.customerDirectory : [];
+    // Use Customer Directory as the source for existing customer names and IDs.
+    allFacilities = allCustomerDirectory
+      .map(c => (c.facilityName || '').toString().trim())
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b));
+    document.getElementById('facilityDropdown').innerHTML =
+      '<div class="facility-empty">Start typing to search…</div>';
+    dataLoaded = true;
+    if (typeof currentProfile !== 'undefined' && currentProfile) setFieldVisitRep(currentProfile.name);
+  } catch(e) {
+    console.error('Failed to load:', e);
+    document.getElementById('facilityDropdown').innerHTML =
+      '<div class="facility-empty">Could not load facility list.</div>';
+  }
+}
+
+function populateReps(reps) {
+  const sel = document.getElementById('repName');
+  sel.innerHTML = '<option value="">Select your name…</option>';
+  reps.forEach(r => {
+    const opt = document.createElement('option');
+    opt.value = r; opt.textContent = r;
+    sel.appendChild(opt);
+  });
+}
+
+// ─────────────────────────────────────────────────────
+// GEOLOCATION
+// ─────────────────────────────────────────────────────
+let capturedLat = null;
+let capturedLng = null;
+
+function getLocation() {
+  const btn     = document.getElementById('locationBtn');
+  const btnTxt  = document.getElementById('locationBtnTxt');
+  const errEl   = document.getElementById('locationError');
+  const success = document.getElementById('locationSuccess');
+
+  if (!navigator.geolocation) {
+    showLocationError('Your browser does not support location access.');
+    return;
+  }
+
+  btn.disabled   = true;
+  btnTxt.textContent = 'Getting location…';
+  errEl.classList.remove('show');
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      capturedLat = pos.coords.latitude;
+      capturedLng = pos.coords.longitude;
+
+      // Build a Google Maps link from the coordinates
+      const mapsLink = `https://maps.google.com?q=${capturedLat},${capturedLng}`;
+      document.getElementById('mapLink').value = mapsLink;
+
+      // Show success
+      btn.style.display = 'none';
+      document.getElementById('locationSuccessTxt').textContent =
+        `Location captured (${capturedLat.toFixed(5)}, ${capturedLng.toFixed(5)})`;
+      success.classList.add('show');
+      errEl.classList.remove('show');
+    },
+    err => {
+      btn.disabled   = false;
+      btnTxt.textContent = 'Get My Current Location';
+      let msg = 'Could not get your location. ';
+      switch(err.code) {
+        case 1: msg += 'Please allow location access in your browser settings.'; break;
+        case 2: msg += 'Location unavailable. Make sure GPS is on.'; break;
+        case 3: msg += 'Request timed out. Please try again.'; break;
+      }
+      showLocationError(msg);
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+function retryLocation() {
+  capturedLat = null;
+  capturedLng = null;
+  document.getElementById('mapLink').value = '';
+  document.getElementById('locationSuccess').classList.remove('show');
+  document.getElementById('locationBtn').style.display = 'flex';
+  document.getElementById('locationBtn').disabled = false;
+  document.getElementById('locationBtnTxt').textContent = 'Get My Current Location';
+  document.getElementById('locationError').classList.remove('show');
+}
+
+function showLocationError(msg) {
+  const el = document.getElementById('locationError');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+// ─────────────────────────────────────────────────────
+// STEP NAVIGATION
+// ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────
+function clearSavedState() {
+  localStorage.removeItem('ascend_step');
+  localStorage.removeItem('ascend_data');
+  sessionStorage.removeItem('ascend_step');
+  sessionStorage.removeItem('ascend_data');
+}
+
+function saveState(data) {
+  const str = JSON.stringify(data);
+  localStorage.setItem('ascend_step', '2');
+  localStorage.setItem('ascend_data', str);
+  sessionStorage.setItem('ascend_step', '2');
+  sessionStorage.setItem('ascend_data', str);
+}
+
+async function fetchWithRetry(url, options, retries = 3) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const res = await fetch(url, options);
+      return res;
+    } catch(e) {
+      if (i === retries - 1) throw e;
+      await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────
+// STEP NAVIGATION — arrival saved to backend on proceed
+// ─────────────────────────────────────────────────────
+async function goToStep2() {
+  if (!dataLoaded) return showToast('Still loading data, please wait a moment and try again.');
+
+  const repName     = document.getElementById('repName').value.trim();
+  const newCustomer = document.querySelector('input[name="newCustomer"]:checked')?.value || 'No';
+  const newCustName = document.getElementById('newCustomerName').value.trim();
+  const mapLink     = document.getElementById('mapLink').value.trim();
+  const facType     = document.getElementById('facilityType').value;
+  const facility    = newCustomer === 'Yes' ? newCustName : selectedFacility;
+  const customerId  = newCustomer === 'Yes' ? '' : selectedCustomerId;
+
+  if (!repName)  return showToast('Please select your name');
+  if (!facility) return showToast(newCustomer === 'Yes' ? 'Please enter the customer name' : 'Please select a facility');
+  if (newCustomer !== 'Yes' && !customerId) return showToast('Customer ID was not found for this facility. Please contact management to update the Customer Directory.');
+  if (!facType)  return showToast('Please select a facility type');
+  if (!mapLink)  return showToast('Please tap "Get My Current Location" first');
+
+  arrivalDate = new Date();
+  arrivalTime = formatTime(arrivalDate);
+  clearInterval(clockTimer);
+
+  // Show saving spinner
+  document.getElementById('submittingLbl').textContent = 'Saving arrival…';
+  document.getElementById('submittingVeil').classList.add('show');
+  document.getElementById('step1Btn').disabled = true;
+
+  try {
+    const res  = await fetchWithRetry(WEB_APP_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action:          'arrival',
+        visitId:         visitId || null,
+        timestamp:       arrivalDate.toISOString(),
+        repName,
+        visitDate:       arrivalDate.toISOString().split('T')[0],
+        facility,
+        facilityType:    facType,
+        newCustomer,
+        newCustomerName: newCustName,
+        customerId,
+        mapLink,
+        arrivalTime,
+      })
+    });
+    const json = await res.json();
+    if (json.status !== 'success') throw new Error(json.message || 'Arrival save failed');
+    visitId = json.visitId;
+  } catch(e) {
+    document.getElementById('submittingVeil').classList.remove('show');
+    document.getElementById('step1Btn').disabled = false;
+    showToast('Could not save arrival. Check your connection and try again.');
+    return;
+  }
+
+  document.getElementById('submittingVeil').classList.remove('show');
+  document.getElementById('step1Btn').disabled = false;
+
+  // Save to both localStorage and sessionStorage
+  saveState({
+    repName, newCustomer, newCustName, facility, customerId,
+    facilityType: facType, mapLink,
+    capturedLat, capturedLng,
+    arrivalTime,
+    arrivalDateISO: arrivalDate.toISOString(),
+    visitId,
+  });
+
+  document.getElementById('sumRep').textContent      = repName;
+  document.getElementById('sumFacility').textContent = facility;
+  document.getElementById('sumArrival').textContent  = arrivalTime;
+
+  captureDepartureTime();
+
+  document.getElementById('circle1').classList.remove('active');
+  document.getElementById('circle1').classList.add('done');
+  document.getElementById('circle1').textContent = '✓';
+  document.getElementById('label1').classList.remove('active');
+  document.getElementById('desc1').classList.remove('active');
+  document.getElementById('circle2').classList.add('active');
+  document.getElementById('label2').classList.add('active');
+  document.getElementById('desc2').classList.add('active');
+
+  document.getElementById('step1').style.display = 'none';
+  document.getElementById('step2').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  clockTimer = setInterval(() => captureDepartureTime(), 1000);
+}
+
+function backToStep1() {
+  clearInterval(clockTimer);
+  clearSavedState();
+  visitId = null;
+
+  document.getElementById('step1').style.display = 'block';
+  document.getElementById('step2').style.display = 'none';
+
+  document.getElementById('circle1').classList.add('active');
+  document.getElementById('circle1').classList.remove('done');
+  document.getElementById('circle1').textContent = '1';
+  document.getElementById('label1').classList.add('active');
+  document.getElementById('desc1').classList.add('active');
+  document.getElementById('circle2').classList.remove('active');
+  document.getElementById('label2').classList.remove('active');
+  document.getElementById('desc2').classList.remove('active');
+
+  startLiveClock();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─────────────────────────────────────────────────────
+// FACILITY SEARCH
+// ─────────────────────────────────────────────────────
+function filterFacilities(query) {
+  if (!query.trim()) return allFacilities.slice(0, 50);
+  const q = query.toLowerCase();
+  return allFacilities.filter(f => f.toLowerCase().includes(q)).slice(0, 60);
+}
+
+function onFacilitySearch() {
+  const val = document.getElementById('facilitySearch').value;
+  document.getElementById('facilityClear').style.display = val ? 'block' : 'none';
+  focusedIndex = -1;
+  showDropdown(filterFacilities(val));
+}
+
+function showDropdown(results) {
+  const dd    = document.getElementById('facilityDropdown');
+  const query = document.getElementById('facilitySearch').value.trim();
+  if (!results.length) {
+    dd.innerHTML = '<div class="facility-empty">No facilities found</div>';
+  } else {
+    dd.innerHTML = results.map((f, i) => {
+      const hl = query ? f.replace(new RegExp(`(${escapeRegex(query)})`, 'gi'), '<mark>$1</mark>') : f;
+      return `<div class="facility-option" data-index="${i}" data-value="${f}" onclick="selectFacility('${f.replace(/'/g,"\\'")}')">
+        ${hl}
+      </div>`;
+    }).join('');
+  }
+  dd.classList.add('open');
+}
+
+function closeDropdown() {
+  document.getElementById('facilityDropdown').classList.remove('open');
+  focusedIndex = -1;
+}
+
+function selectFacility(name) {
+  selectedFacility = name;
+  const match = allCustomerDirectory.find(c =>
+    (c.facilityName || '').toString().trim().toLowerCase() === name.toString().trim().toLowerCase()
+  );
+  selectedCustomerId = match ? String(match.customerId || '').trim() : '';
+  document.getElementById('selectedFacName').textContent = name;
+  document.getElementById('selectedFacility').classList.add('show');
+  document.getElementById('facilitySearchWrap').style.display = 'none';
+  closeDropdown();
+}
+
+function clearFacility() {
+  selectedFacility = '';
+  selectedCustomerId = '';
+  document.getElementById('selectedFacility').classList.remove('show');
+  document.getElementById('facilitySearchWrap').style.display = '';
+  document.getElementById('facilitySearch').value = '';
+  document.getElementById('facilityClear').style.display = 'none';
+  document.getElementById('facilitySearch').focus();
+}
+
+function clearSearch() {
+  document.getElementById('facilitySearch').value = '';
+  document.getElementById('facilityClear').style.display = 'none';
+  document.getElementById('facilityDropdown').innerHTML = '<div class="facility-empty">Start typing to search…</div>';
+  document.getElementById('facilitySearch').focus();
+}
+
+function onFacilityKeydown(e) {
+  const opts = document.querySelectorAll('.facility-option');
+  if (!opts.length) return;
+  if (e.key === 'ArrowDown')       { e.preventDefault(); focusedIndex = Math.min(focusedIndex+1, opts.length-1); updateFocused(opts); }
+  else if (e.key === 'ArrowUp')    { e.preventDefault(); focusedIndex = Math.max(focusedIndex-1, 0); updateFocused(opts); }
+  else if (e.key === 'Enter' && focusedIndex >= 0) { e.preventDefault(); selectFacility(opts[focusedIndex].dataset.value); }
+  else if (e.key === 'Escape')     { closeDropdown(); }
+}
+
+function updateFocused(opts) {
+  opts.forEach((o, i) => o.classList.toggle('focused', i === focusedIndex));
+  if (focusedIndex >= 0) opts[focusedIndex].scrollIntoView({ block:'nearest' });
+}
+
+function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+// ─────────────────────────────────────────────────────
+// NEW CUSTOMER TOGGLE
+// ─────────────────────────────────────────────────────
+function toggleNewCustomer(el) {
+  const isNew        = el.value === 'Yes';
+  const searchField  = document.getElementById('facilitySearchField');
+  const newNameField = document.getElementById('newCustomerNameField');
+
+  if (isNew) {
+    searchField.style.display  = 'none';
+    newNameField.style.display = 'flex';
+    selectedFacility = '';
+    selectedCustomerId = '';
+    document.getElementById('selectedFacility').classList.remove('show');
+    document.getElementById('facilitySearchWrap').style.display = '';
+    document.getElementById('facilitySearch').value = '';
+  } else {
+    searchField.style.display  = 'flex';
+    newNameField.style.display = 'none';
+    document.getElementById('newCustomerName').value = '';
+  selectedCustomerId = '';
+  }
+}
+
+// ─────────────────────────────────────────────────────
+// SUBMIT — sends departure to update same row in sheet
+// ─────────────────────────────────────────────────────
+async function submitForm() {
+  if (!dataLoaded) return showToast('Still loading data, please wait a moment and try again.');
+
+  const purposes  = [...document.querySelectorAll('input[name="purpose"]:checked')].map(c => c.value);
+  const order     = document.querySelector('input[name="order"]:checked')?.value || 'No';
+  const visitNotes = document.getElementById('visitNotes').value.trim();
+
+  if (!purposes.length) return showToast('Please select at least one visit purpose');
+
+  if (!visitId) {
+    showToast('Visit record not found. Please go back and confirm your arrival again.');
+    return;
+  }
+
+  clearInterval(clockTimer);
+  const departureTime = formatTime(new Date());
+
+  document.getElementById('submittingLbl').textContent = 'Submitting visit…';
+  document.getElementById('submittingVeil').classList.add('show');
+  document.getElementById('submitBtn').disabled = true;
+
+  try {
+    const res  = await fetchWithRetry(WEB_APP_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'departure',
+        visitId,
+        purpose: purposes.join(', '),
+        order,
+        visitNotes,
+        departureTime,
+      })
+    });
+    const json = await res.json();
+    if (json.status !== 'success') throw new Error(json.message || 'Submission failed');
+
+    clearSavedState();
+    visitId = null;
+    document.getElementById('submittingVeil').classList.remove('show');
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('successScreen').classList.add('show');
+  } catch(e) {
+    document.getElementById('submittingVeil').classList.remove('show');
+    document.getElementById('submitBtn').disabled = false;
+    showToast('Submission failed. Check your connection and try again.');
+  }
+}
+
+// ─────────────────────────────────────────────────────
+// RESET
+// ─────────────────────────────────────────────────────
+function resetForm() {
+  clearSavedState();
+  visitId = null;
+  document.getElementById('successScreen').classList.remove('show');
+  document.getElementById('step1').style.display = 'block';
+  document.getElementById('step2').style.display = 'none';
+
+  // Reset step indicator
+  document.getElementById('circle1').classList.add('active');
+  document.getElementById('circle1').classList.remove('done');
+  document.getElementById('circle1').textContent = '1';
+  document.getElementById('label1').classList.add('active');
+  document.getElementById('desc1').classList.add('active');
+  document.getElementById('circle2').classList.remove('active');
+  document.getElementById('label2').classList.remove('active');
+  document.getElementById('desc2').classList.remove('active');
+
+  // Reset fields
+  document.getElementById('repName').value = '';
+  document.querySelectorAll('input[name="newCustomer"]')[1].checked = true;
+  document.getElementById('newCustomerNameField').style.display = 'none';
+  document.getElementById('facilitySearchField').style.display  = 'flex';
+  clearFacility();
+  document.getElementById('newCustomerName').value = '';
+  selectedCustomerId = '';
+  document.getElementById('facilityType').value    = '';
+  document.getElementById('mapLink').value         = '';
+  document.querySelectorAll('input[name="purpose"]').forEach(c => c.checked = false);
+  document.getElementById('visitNotes').value = '';
+  document.querySelectorAll('input[name="order"]')[1].checked = true;
+  document.getElementById('submitBtn').disabled = false;
+
+  // Reset location
+  capturedLat = null;
+  capturedLng = null;
+  document.getElementById('locationSuccess').classList.remove('show');
+  document.getElementById('locationBtn').style.display  = 'flex';
+  document.getElementById('locationBtn').disabled       = false;
+  document.getElementById('locationBtnTxt').textContent = 'Get My Current Location';
+  document.getElementById('locationError').classList.remove('show');
+
+  // Restart
+  captureArrivalTime();
+  startLiveClock();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// ─────────────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+
+// Bind the visit form to the authenticated account in the dashboard.
+function setFieldVisitRep(repName) {
+  const sel = document.getElementById('repName');
+  if (!sel || !repName) return;
+  const match = Array.from(sel.options).find(o => o.value.toLowerCase() === repName.toLowerCase());
+  if (match) { sel.value = match.value; sel.disabled = true; }
+}
+
+</script>
+
+<script>
 // ─────────────────────────────────────────────────────
 // CONSTANTS & STATE
 // ─────────────────────────────────────────────────────
@@ -837,7 +2139,10 @@ let currentId      = SHEET_URL;
 let allRows        = [];
 let allVisitRows   = [];
 let weeklyPlans    = [];
+let repAvailability = [];
 let repProfiles    = [];
+let customerDirectory = [];
+let currentProfile = null;
 let lockedZone     = null;
 let lockedRep      = null;
 let filterDate     = 'all';
@@ -923,6 +2228,8 @@ function showUnauthorized(message) {
   document.getElementById('repFilterBar').style.display = 'none';
   document.getElementById('viewTabs').style.display = 'none';
   document.getElementById('thursdayReview').style.display = 'none';
+  document.getElementById('weeklyPlanView').style.display = 'none';
+  document.getElementById('availabilityView').style.display = 'none';
   document.getElementById('zoneBadge').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'flex';
   showLoginError(message);
@@ -974,6 +2281,10 @@ async function loadData() {
     const rows = parseTable(json.data);
     allVisitRows = parseTable(json.reviewVisits || json.data);
     weeklyPlans = parseTable(json.weeklyPlans || []);
+    repAvailability = parseTable(json.repAvailability || []);
+    customerDirectory = json.customerDirectory || [];
+    currentProfile = profile;
+    setFieldVisitRep(profile.name);
     applyUserAccess(profile, rows);
     const filtered = applyFilters(rows);
     filtered.length ? render(filtered) : showEmpty();
@@ -1006,7 +2317,13 @@ async function refreshDashboard() {
   const rows = parseTable(json.data);
   allVisitRows = parseTable(json.reviewVisits || json.data);
   weeklyPlans = parseTable(json.weeklyPlans || []);
+  repAvailability = parseTable(json.repAvailability || []);
+  customerDirectory = json.customerDirectory || [];
+  currentProfile = profile;
+  setFieldVisitRep(profile.name);
   const wasReviewVisible = document.getElementById('thursdayReview').style.display !== 'none';
+  const wasPlanVisible = document.getElementById('weeklyPlanView').style.display !== 'none';
+  const wasAvailabilityVisible = document.getElementById('availabilityView').style.display !== 'none';
   // Preserve the manager's current rep filter when refreshing.
   const previousRepFilter = filterRep;
   applyUserAccess(profile, rows);
@@ -1019,7 +2336,7 @@ async function refreshDashboard() {
   }
   const filtered = applyFilters(rows);
   filtered.length ? render(filtered) : showEmpty();
-  showDashboardView(wasReviewVisible ? 'review' : 'dashboard');
+  showDashboardView(wasReviewVisible ? 'review' : wasPlanVisible ? 'plan' : wasAvailabilityVisible ? 'availability' : 'dashboard');
   document.getElementById('lastUpdated').textContent =
     'Updated ' + new Date().toLocaleTimeString('en-GB', {
       hour: '2-digit', minute: '2-digit', second: '2-digit'
@@ -1071,16 +2388,264 @@ async function manualRefresh() {
 }
 
 // ─────────────────────────────────────────────────────
+// WEEKLY VISIT PLAN
+// ─────────────────────────────────────────────────────
+function formatLocalDateInput(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function nextMonday(from = new Date()) {
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  const daysUntil = (8 - d.getDay()) % 7 || 7;
+  d.setDate(d.getDate() + daysUntil);
+  return d;
+}
+
+function setNextPlanWeek() {
+  document.getElementById('planWeekStarting').value = formatLocalDateInput(nextMonday());
+  updatePlanWeekLabel();
+}
+
+function updatePlanWeekLabel() {
+  const input = document.getElementById('planWeekStarting');
+  const label = document.getElementById('planWeekLabel');
+  if (!input || !input.value) { label.textContent = ''; return; }
+  const d = new Date(input.value + 'T00:00:00');
+  const fri = new Date(d); fri.setDate(d.getDate() + 4);
+  label.textContent = `${displayDate(d)} – ${displayDate(fri)}`;
+}
+
+function customerOptions(selected = '') {
+  return customerDirectory.map(c => {
+    const id = escapeHtml(c.customerId || '');
+    const name = escapeHtml(c.facilityName || '');
+    return `<option value="${id}" ${id === selected ? 'selected' : ''}>${name}</option>`;
+  }).join('');
+}
+
+function addPlanRow(defaults = {}) {
+  const body = document.getElementById('planRows');
+  const tr = document.createElement('tr');
+  tr.style.borderBottom = '1px solid var(--border)';
+  const dateValue = defaults.plannedDate || '';
+  tr.innerHTML = `
+    <td style="padding:7px;"><input class="plan-date" type="date" value="${escapeHtml(dateValue)}" style="padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);"></td>
+    <td style="padding:7px;"><select class="plan-type" onchange="togglePlanFacility(this)" style="padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);"><option value="Existing">Existing</option><option value="Potential">Potential</option></select></td>
+    <td style="padding:7px;min-width:230px;"><select class="plan-existing" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);"><option value="">Select existing customer</option>${customerOptions(defaults.customerId || '')}</select><input class="plan-potential" type="text" placeholder="Enter potential facility name" style="display:none;width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);"></td>
+    <td style="padding:7px;"><input class="plan-notes" type="text" maxlength="250" placeholder="Optional notes" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);"></td>
+    <td style="padding:7px;"><button type="button" class="chip" onclick="this.closest('tr').remove()">Remove</button></td>`;
+  body.appendChild(tr);
+  if (defaults.customerType === 'Potential') {
+    tr.querySelector('.plan-type').value = 'Potential';
+    tr.querySelector('.plan-potential').value = defaults.facilityName || '';
+    togglePlanFacility(tr.querySelector('.plan-type'));
+  } else if (defaults.facilityName && !defaults.customerId) {
+    tr.querySelector('.plan-existing').value = '';
+  }
+  tr.querySelector('.plan-notes').value = defaults.planNotes || '';
+}
+
+function togglePlanFacility(select) {
+  const row = select.closest('tr');
+  const isPotential = select.value === 'Potential';
+  row.querySelector('.plan-existing').style.display = isPotential ? 'none' : 'block';
+  row.querySelector('.plan-potential').style.display = isPotential ? 'block' : 'none';
+}
+
+function renderWeeklyPlanView() {
+  if (!currentProfile) return;
+  if (!customerDirectory.length) {
+    showPlanMessage('The Customer Directory is empty or was not returned by Apps Script. Existing customer selection will be unavailable until the directory sync is completed.', true);
+  }
+  const input = document.getElementById('planWeekStarting');
+  if (!input.value) setNextPlanWeek();
+  updatePlanWeekLabel();
+  const mine = weeklyPlans.filter(p =>
+    (p['Rep Email'] || '').toString().trim().toLowerCase() === currentProfile.email.toLowerCase()
+  );
+  const list = document.getElementById('myPlansList');
+  if (!mine.length) {
+    list.textContent = 'No weekly plans have been submitted under your account yet.';
+  } else {
+    const grouped = {};
+    mine.forEach(p => { const key = p['Week Starting'] || 'Unknown week'; (grouped[key] ||= []).push(p); });
+    list.innerHTML = Object.entries(grouped).sort((a,b) => String(b[0]).localeCompare(String(a[0]))).map(([week, rows]) =>
+      `<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>${displayDate(week)}</strong> · ${rows.length} planned facilities · Submitted</div>`
+    ).join('');
+  }
+  const currentWeek = input.value;
+  const already = mine.some(p => {
+    const d = dateOnly(p['Week Starting']);
+    return d && formatLocalDateInput(d) === currentWeek;
+  });
+  const state = document.getElementById('planSubmissionState');
+  const btn = document.getElementById('submitPlanBtn');
+  state.textContent = already ? 'A plan has already been submitted for this week.' : 'No plan submitted for this week yet.';
+  btn.disabled = already;
+  btn.style.opacity = already ? '.5' : '1';
+  if (!document.getElementById('planRows').children.length && !already) addPlanRow();
+}
+
+async function submitWeeklyPlan() {
+  const user = auth.currentUser;
+  if (!user || !currentProfile) { showPlanMessage('Please sign in again before submitting.', true); return; }
+  const weekStarting = document.getElementById('planWeekStarting').value;
+  if (!weekStarting) { showPlanMessage('Choose the Monday starting date for the plan.', true); return; }
+  const weekDate = new Date(weekStarting + 'T00:00:00');
+  if (weekDate.getDay() !== 1) { showPlanMessage('The week starting date must be a Monday.', true); return; }
+  const visits = [...document.querySelectorAll('#planRows tr')].map((row, i) => {
+    const customerType = row.querySelector('.plan-type').value;
+    const customerId = customerType === 'Existing' ? row.querySelector('.plan-existing').value : '';
+    const facilityName = customerType === 'Existing'
+      ? (customerDirectory.find(c => String(c.customerId) === String(customerId)) || {}).facilityName || ''
+      : row.querySelector('.plan-potential').value.trim();
+    return {
+      plannedDate: row.querySelector('.plan-date').value,
+      customerType, customerId, facilityName,
+      planNotes: row.querySelector('.plan-notes').value.trim()
+    };
+  });
+  if (!visits.length) { showPlanMessage('Add at least one facility to the plan.', true); return; }
+  for (let i = 0; i < visits.length; i++) {
+    const v = visits[i];
+    if (!v.plannedDate || !v.facilityName || (v.customerType === 'Existing' && !v.customerId)) {
+      showPlanMessage(`Complete the date and facility details for planned visit ${i + 1}.`, true); return;
+    }
+    const day = new Date(v.plannedDate + 'T00:00:00');
+    const diff = Math.round((day - weekDate) / 86400000);
+    if (diff < 0 || diff > 4) { showPlanMessage('All planned dates must fall Monday to Friday of the selected week.', true); return; }
+  }
+  const btn = document.getElementById('submitPlanBtn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    const response = await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'weeklyPlan', repName: currentProfile.name,
+        repEmail: user.email, weekStarting, visits
+      })
+    });
+    const result = await response.json();
+    if (result.status !== 'success') throw new Error(result.message || 'The plan could not be submitted.');
+    showPlanMessage(`Your weekly plan was submitted successfully (${result.rowsSaved} facilities).`, false);
+    document.getElementById('planRows').innerHTML = '';
+    const json = await fetchSheet(SHEET_URL);
+    weeklyPlans = parseTable(json.weeklyPlans || []);
+    renderWeeklyPlanView();
+  } catch (err) {
+    console.error('Weekly plan submission:', err);
+    showPlanMessage(err.message || 'Unable to submit the plan. Please try again.', true);
+    btn.disabled = false;
+  } finally {
+    btn.textContent = 'Submit weekly plan';
+  }
+}
+
+function showPlanMessage(message, isError) {
+  const el = document.getElementById('planMessage');
+  el.textContent = message;
+  el.style.color = isError ? '#D64545' : '#1E9E55';
+}
+
+// ─────────────────────────────────────────────────────
+// REPORT AVAILABILITY
+// ─────────────────────────────────────────────────────
+function toggleAvailabilityTimes() {
+  const partial = document.getElementById('availabilityType').value === 'Partial Day';
+  document.querySelectorAll('.availability-time').forEach(el => el.style.display = partial ? 'block' : 'none');
+}
+
+function renderAvailabilityView() {
+  if (!currentProfile) return;
+  const isManagement = currentProfile.normalizedRole === 'management';
+  document.getElementById('availabilityFormPanel').style.display = isManagement ? 'none' : 'block';
+  const records = isManagement ? repAvailability : repAvailability.filter(a =>
+    (a['Rep Email'] || '').toString().trim().toLowerCase() === currentProfile.email.toLowerCase()
+  );
+  const list = document.getElementById('myAvailabilityList');
+  if (!records.length) {
+    list.textContent = isManagement ? 'No availability reports have been submitted yet.' : 'No availability reports have been submitted under your account yet.';
+    return;
+  }
+  list.innerHTML = records.slice().sort((a,b) => String(b['Date'] || '').localeCompare(String(a['Date'] || ''))).map(a => {
+    const period = (a['Availability Type'] || '') === 'Partial Day'
+      ? `${escapeHtml(a['Start Time'] || '')}–${escapeHtml(a['End Time'] || '')}` : 'All day';
+    const repLabel = isManagement ? `<strong>${escapeHtml(a['Rep Name'] || '')}</strong> · ` : '';
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--border);">${repLabel}<strong>${displayDate(a['Date'])}</strong> · ${escapeHtml(a['Availability Type'] || '')} · ${period}<br><span style="color:var(--text-muted);">${escapeHtml(a['Reason'] || '')}</span></div>`;
+  }).join('');
+}
+
+async function submitAvailability() {
+  if (!auth.currentUser || !currentProfile) { showAvailabilityMessage('Please sign in again before submitting.', true); return; }
+  const date = document.getElementById('availabilityDate').value;
+  const type = document.getElementById('availabilityType').value;
+  const startTime = document.getElementById('availabilityStart').value;
+  const endTime = document.getElementById('availabilityEnd').value;
+  const reason = document.getElementById('availabilityReason').value.trim();
+  const notes = document.getElementById('availabilityNotes').value.trim();
+  if (!date || !reason) { showAvailabilityMessage('Please provide the date and reason.', true); return; }
+  if (type === 'Partial Day' && (!startTime || !endTime || endTime <= startTime)) {
+    showAvailabilityMessage('For partial-day availability, enter a valid start and end time.', true); return;
+  }
+  const btn = document.getElementById('submitAvailabilityBtn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    const response = await fetch(SHEET_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'availability', repName: currentProfile.name, repEmail: auth.currentUser.email,
+        date, availabilityType: type, startTime: type === 'Partial Day' ? startTime : '',
+        endTime: type === 'Partial Day' ? endTime : '', reason, additionalNotes: notes })
+    });
+    const result = await response.json();
+    if (result.status !== 'success') throw new Error(result.message || 'Availability report could not be submitted.');
+    showAvailabilityMessage('Your availability has been submitted.', false);
+    document.getElementById('availabilityReason').value = '';
+    document.getElementById('availabilityNotes').value = '';
+    const json = await fetchSheet(SHEET_URL);
+    repAvailability = parseTable(json.repAvailability || []);
+    renderAvailabilityView();
+  } catch (err) {
+    console.error('Availability submission:', err);
+    showAvailabilityMessage(err.message || 'Unable to submit availability.', true);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Submit availability';
+  }
+}
+
+function showAvailabilityMessage(message, isError) {
+  const el = document.getElementById('availabilityMessage');
+  el.textContent = message;
+  el.style.color = isError ? '#D64545' : '#1E9E55';
+}
+
+// ─────────────────────────────────────────────────────
 // DASHBOARD VIEW + THURSDAY REVIEW
 // ─────────────────────────────────────────────────────
 function showDashboardView(view) {
   const isReview = view === 'review';
-  document.getElementById('dashboardCanvas').style.display = isReview ? 'none' : 'flex';
-  document.getElementById('filterBar').style.display = isReview ? 'none' : 'flex';
+  const isFieldVisit = view === 'fieldVisit';
+  const isPlan = view === 'plan';
+  const isAvailability = view === 'availability';
+  const isModule = isPlan || isAvailability || isFieldVisit;
+  document.getElementById('dashboardCanvas').style.display = (!isReview && !isModule) ? 'flex' : 'none';
+  document.getElementById('filterBar').style.display = (!isReview && !isModule) ? 'flex' : 'none';
+  document.getElementById('repFilterBar').style.display = (!isReview && !isModule && currentProfile && currentProfile.normalizedRole === 'management') ? 'flex' : 'none';
   document.getElementById('thursdayReview').style.display = isReview ? 'flex' : 'none';
-  document.getElementById('dashboardTab').classList.toggle('active', !isReview);
+  document.getElementById('fieldVisitView').style.display = isFieldVisit ? 'block' : 'none';
+  document.getElementById('weeklyPlanView').style.display = isPlan ? 'flex' : 'none';
+  document.getElementById('availabilityView').style.display = isAvailability ? 'flex' : 'none';
+  document.getElementById('dashboardTab').classList.toggle('active', !isReview && !isModule);
   document.getElementById('reviewTab').classList.toggle('active', isReview);
+  document.getElementById('fieldVisitTab').classList.toggle('active', isFieldVisit);
+  document.getElementById('planTab').classList.toggle('active', isPlan);
+  document.getElementById('availabilityTab').classList.toggle('active', isAvailability);
   if (isReview) renderThursdayReview();
+  if (isPlan) renderWeeklyPlanView();
+  if (isAvailability) renderAvailabilityView();
 }
 
 function dateOnly(value) {
@@ -1148,12 +2713,21 @@ function renderThursdayReview() {
     const inProgress = matching.find(v => (v['Arrival Time'] || '').toString().trim() !== '' || (v['Map Link'] || '').toString().trim() !== '');
     const actual = completed || inProgress || null;
     const plannedDate = dateOnly(plan['Planned Date']);
+    const repProfile = repProfiles.find(p => (p.name || '').toString().trim().toLowerCase() === rep.toLowerCase());
+    const repEmail = repProfile ? (repProfile.email || '').toString().trim().toLowerCase() : '';
+    const hasFullDayAvailability = !!plannedDate && repAvailability.some(a =>
+      (a['Rep Email'] || '').toString().trim().toLowerCase() === repEmail &&
+      (a['Availability Type'] || '').toString().trim().toLowerCase() === 'full day' &&
+      sameDay(dateOnly(a['Date']), plannedDate)
+    );
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const status = completed ? 'Visited'
       : inProgress ? 'In Progress'
-      : plannedDate && plannedDate >= today ? 'Pending'
-      : 'Not Visited';
+      : hasFullDayAvailability ? 'Availability Reported'
+      : plannedDate && plannedDate > today ? 'Pending'
+      : plannedDate && (plannedDate.getDay() === 4 || today.getDay() === 4) ? 'Not Visited'
+      : 'Awaiting Thursday Review';
     return { rep, plan, actual, status };
   }).sort((a,b) => a.rep.localeCompare(b.rep) || (dateOnly(a.plan['Planned Date']) - dateOnly(b.plan['Planned Date'])));
 
@@ -1162,14 +2736,18 @@ function renderThursdayReview() {
     visited: rows.filter(r => r.status === 'Visited').length,
     progress: rows.filter(r => r.status === 'In Progress').length,
     pending: rows.filter(r => r.status === 'Pending').length,
-    missed: rows.filter(r => r.status === 'Not Visited').length
+    missed: rows.filter(r => r.status === 'Not Visited').length,
+    availability: rows.filter(r => r.status === 'Availability Reported').length,
+    awaiting: rows.filter(r => r.status === 'Awaiting Thursday Review').length
   };
   const cards = [
     ['Planned Visits', counts.planned, '#7340DC'],
     ['Visited', counts.visited, '#1E9E55'],
     ['In Progress', counts.progress, '#D18A00'],
     ['Pending', counts.pending, '#64748B'],
-    ['Not Visited', counts.missed, '#D64545']
+    ['Availability Reported', counts.availability, '#2563EB'],
+    ['Not Visited', counts.missed, '#D64545'],
+    ['Awaiting Thursday Review', counts.awaiting, '#64748B']
   ];
   document.getElementById('reviewSummary').innerHTML = cards.map(c => `<div class="kpi-card" style="padding:12px 14px;"><div class="kpi-info"><div class="kpi-val" style="color:${c[2]};font-size:22px;">${c[1]}</div><div class="kpi-lbl">${c[0]}</div></div></div>`).join('');
 
@@ -1177,7 +2755,7 @@ function renderThursdayReview() {
   const empty = document.getElementById('reviewEmpty');
   empty.style.display = rows.length ? 'none' : 'block';
   body.innerHTML = rows.map(r => {
-    const color = r.status === 'Visited' ? '#1E9E55' : r.status === 'In Progress' ? '#B7791F' : r.status === 'Pending' ? '#64748B' : '#D64545';
+    const color = r.status === 'Visited' ? '#1E9E55' : r.status === 'In Progress' ? '#B7791F' : r.status === 'Pending' ? '#64748B' : r.status === 'Availability Reported' ? '#2563EB' : r.status === 'Awaiting Thursday Review' ? '#64748B' : '#D64545';
     const actualDate = r.actual ? displayDate(r.actual['Date'] || r.actual['Timestamp']) : '—';
     return `<tr style="border-bottom:1px solid var(--border);">
       <td style="padding:10px 9px;">${escapeHtml(r.rep)}</td>
@@ -1926,4 +3504,3 @@ document.addEventListener('keydown', e => {
 </script>
 </body>
 </html>
-
