@@ -2485,19 +2485,70 @@ function addPlanFacilityRow(day, defaults = {}) {
   row.style.cssText = 'display:grid;grid-template-columns:minmax(110px,.7fr) minmax(180px,1.5fr) minmax(150px,1fr) minmax(180px,1.4fr) auto;gap:8px;align-items:center;padding:9px;background:var(--surface2);border-radius:9px;';
   row.innerHTML = `
     <select class="plan-type" onchange="togglePlanFacility(this)" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);"><option value="Existing">Existing</option><option value="Potential">Potential</option></select>
-    <div><select class="plan-existing" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);"><option value="">Select existing customer</option>${customerOptions(defaults.customerId || '')}</select><input class="plan-potential" type="text" placeholder="Enter potential facility name" style="display:none;width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);"></div>
+    <div class="plan-customer-search" style="position:relative;min-width:0;">
+      <input class="plan-existing-search" type="text" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tap to search facility name…" aria-label="Search existing customer" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:16px;">
+      <input class="plan-existing" type="hidden" value="">
+      <div class="plan-customer-results" role="listbox" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:150;max-height:220px;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);"></div>
+      <input class="plan-potential" type="text" inputmode="text" placeholder="Enter potential facility name" style="display:none;width:100%;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:16px;">
+    </div>
     <select class="plan-subfacility" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);"><option value="">Main Facility / No Specific Department</option></select>
     <input class="plan-notes" type="text" maxlength="250" placeholder="Plan notes (required)" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);">
     <button type="button" class="chip" onclick="this.closest('.plan-facility-row').remove()">Remove</button>`;
   day.querySelector('.plan-day-facilities').appendChild(row);
   const existingSelect = row.querySelector('.plan-existing');
+  const searchInput = row.querySelector('.plan-existing-search');
+  const results = row.querySelector('.plan-customer-results');
   const subSelect = row.querySelector('.plan-subfacility');
   const fillSubs = () => {
     const opts = subfacilityDirectory.filter(x => String(x.customerId) === String(existingSelect.value));
     subSelect.innerHTML = '<option value="">Main Facility / No Specific Department</option>' + opts.map(x => `<option value="${escapeHtml(x.subfacilityName)}">${escapeHtml(x.subfacilityName)}</option>`).join('');
     subSelect.style.display = opts.length ? 'block' : 'none';
   };
-  existingSelect.addEventListener('change', fillSubs);
+  const chooseCustomer = customer => {
+    existingSelect.value = customer.customerId || '';
+    searchInput.value = customer.facilityName || '';
+    results.style.display = 'none';
+    fillSubs();
+    if (defaults.subfacility) subSelect.value = defaults.subfacility;
+  };
+  const showCustomerMatches = query => {
+    const q = String(query || '').trim().toLowerCase();
+    const matches = customerDirectory.filter(c => (c.facilityName || '').toLowerCase().includes(q)).slice(0, 40);
+    results.innerHTML = '';
+    if (!matches.length) {
+      const empty = document.createElement('div');
+      empty.textContent = q ? 'No matching facilities found' : 'No facilities available';
+      empty.style.cssText = 'padding:12px;font-size:13px;color:var(--text-muted);';
+      results.appendChild(empty);
+    } else {
+      matches.forEach(customer => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.textContent = customer.facilityName;
+        option.setAttribute('role', 'option');
+        option.style.cssText = 'display:block;width:100%;padding:12px;text-align:left;border:0;border-bottom:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;';
+        option.addEventListener('click', () => chooseCustomer(customer));
+        results.appendChild(option);
+      });
+    }
+    results.style.display = 'block';
+  };
+  searchInput.addEventListener('focus', () => showCustomerMatches(searchInput.value));
+  searchInput.addEventListener('input', () => {
+    existingSelect.value = '';
+    fillSubs();
+    showCustomerMatches(searchInput.value);
+  });
+  searchInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape') results.style.display = 'none';
+  });
+  document.addEventListener('click', event => {
+    if (!row.contains(event.target)) results.style.display = 'none';
+  });
+  if (defaults.customerId) {
+    const selected = customerDirectory.find(c => String(c.customerId) === String(defaults.customerId));
+    if (selected) chooseCustomer(selected);
+  }
   if (defaults.customerType === 'Potential') {
     row.querySelector('.plan-type').value = 'Potential';
     row.querySelector('.plan-potential').value = defaults.facilityName || '';
@@ -2512,7 +2563,7 @@ function addPlanFacilityRow(day, defaults = {}) {
 function togglePlanFacility(select) {
   const row = select.closest('.plan-facility-row');
   const isPotential = select.value === 'Potential';
-  row.querySelector('.plan-existing').style.display = isPotential ? 'none' : 'block';
+  row.querySelector('.plan-existing-search').style.display = isPotential ? 'none' : 'block';
   row.querySelector('.plan-potential').style.display = isPotential ? 'block' : 'none';
   row.querySelector('.plan-subfacility').style.display = isPotential ? 'none' : (row.querySelector('.plan-subfacility').options.length > 1 ? 'block' : 'none');
 }
