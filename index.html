@@ -962,6 +962,9 @@ header {
   .plan-day-group { padding: 11px !important; }
 }
 
+.global-home-button { display:none; position:fixed; top:14px; left:14px; z-index:10050; border:1px solid var(--border); border-radius:999px; background:#fff; color:var(--primary); padding:10px 15px; font:600 13px var(--font); cursor:pointer; box-shadow:0 3px 12px rgba(20,20,40,.12); }
+.global-home-button:hover { border-color:var(--primary); }
+@media(max-width:520px){ .global-home-button { top:10px; left:10px; padding:9px 12px; } }
 #homeScreen { display:none; position:relative; z-index:2; min-height:100vh; padding:36px 20px; align-items:center; justify-content:center; }
 .home-wrap { width:min(900px,100%); margin:auto; }
 .home-brand { text-align:center; margin-bottom:28px; }
@@ -980,6 +983,8 @@ header {
 <body>
  
 <!-- ── HOME SCREEN ── -->
+<button id="globalHomeButton" class="global-home-button" onclick="goHome()" aria-label="Back to Home">← Back to Home</button>
+
 <div id="homeScreen">
   <div class="home-wrap">
     <div class="home-brand"><div class="logo-emblem" style="margin:0 auto 12px">🦄</div><h1>ASCEND LIFESCIENCES</h1><p>Field Operations</p></div>
@@ -1043,7 +1048,6 @@ header {
   </div>
  
   <div class="header-right">
-    <button class="signout-btn" onclick="goHome()" title="Home">⌂ Home</button>
     <div class="last-updated" id="lastUpdated">—</div>
     <div class="refresh-pill">
       <div class="live-dot"></div>
@@ -1109,7 +1113,6 @@ header {
 
 <!-- ── FIELD VISIT FORM (integrated into this single page) ── -->
 <div id="fieldVisitView">
-<button class="home-back" onclick="goHome()">← Back to Home</button>
 
 <div class="submitting-veil" id="submittingVeil">
   <div class="spinner"></div>
@@ -2786,7 +2789,9 @@ function showAvailabilityMessage(message, isError) {
 // ─────────────────────────────────────────────────────
 function goHome() {
   activePage = 'home'; pendingProtectedView = null; clearInterval(cdTimer); clearInterval(clockTimer);
+  document.getElementById('globalHomeButton').style.display = 'none';
   document.getElementById('homeScreen').style.display = 'flex';
+document.getElementById('globalHomeButton').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'none';
   document.querySelector('header').style.display = 'none';
   ['filterBar','repFilterBar','viewTabs','dashboardCanvas','thursdayReview','fieldVisitView','weeklyPlanView','availabilityView'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display='none'; });
@@ -2809,6 +2814,7 @@ async function openPage(view) {
   pendingProtectedView = view;
   if (!auth.currentUser) {
     goHomeHide(); clearInterval(cdTimer);
+    document.getElementById('globalHomeButton').style.display='none';
     document.getElementById('loginScreen').style.display='flex';
     document.getElementById('loginError').classList.remove('show');
     return;
@@ -2819,6 +2825,7 @@ async function openPage(view) {
 }
 function goHomeHide() {
   document.getElementById('homeScreen').style.display='none';
+  document.getElementById('globalHomeButton').style.display='block';
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('fieldVisitView').style.display='none';
 }
