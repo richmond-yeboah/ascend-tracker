@@ -961,10 +961,38 @@ header {
   .plan-facility-row { grid-template-columns: 1fr !important; }
   .plan-day-group { padding: 11px !important; }
 }
+
+#homeScreen { display:none; position:relative; z-index:2; min-height:100vh; padding:36px 20px; align-items:center; justify-content:center; }
+.home-wrap { width:min(900px,100%); margin:auto; }
+.home-brand { text-align:center; margin-bottom:28px; }
+.home-brand h1 { font-size:clamp(22px,4vw,32px); font-weight:800; }
+.home-brand p { color:var(--text-muted); margin-top:7px; }
+.home-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.home-card { border:1px solid var(--border); border-radius:16px; background:#fff; padding:22px; text-align:left; cursor:pointer; color:var(--text); font:inherit; box-shadow:0 5px 20px rgba(70,40,130,.06); transition:transform .18s,border-color .18s; }
+.home-card:hover { transform:translateY(-3px); border-color:var(--primary); }
+.home-card strong { display:block; font-size:16px; margin-bottom:6px; }
+.home-card span { color:var(--text-muted); font-size:12px; }
+.home-card .home-icon { font-size:25px; display:block; margin-bottom:12px; }
+.home-back { border:0; background:transparent; color:var(--primary); font:600 13px var(--font); cursor:pointer; margin:0 0 12px; }
+@media(max-width:520px){ #homeScreen{padding:24px 14px;} .home-card{padding:17px;} }
 </style>
 </head>
 <body>
  
+<!-- ── HOME SCREEN ── -->
+<div id="homeScreen">
+  <div class="home-wrap">
+    <div class="home-brand"><div class="logo-emblem" style="margin:0 auto 12px">🦄</div><h1>ASCEND LIFESCIENCES</h1><p>Field Operations</p></div>
+    <div class="home-grid">
+      <button class="home-card" onclick="openPage('fieldVisit')"><span class="home-icon">📍</span><strong>Log Field Visit</strong><span>Record your arrival and departure.</span></button>
+      <button class="home-card" onclick="openPage('dashboard')"><span class="home-icon">📊</span><strong>Field Dashboard</strong><span>View field activity and performance.</span></button>
+      <button class="home-card" onclick="openPage('plan')"><span class="home-icon">🗓️</span><strong>Weekly Visit Plan</strong><span>Prepare and review planned visits.</span></button>
+      <button class="home-card" onclick="openPage('availability')"><span class="home-icon">🕒</span><strong>Report Unavailability</strong><span>Submit your availability status.</span></button>
+      <button class="home-card" onclick="openPage('review')"><span class="home-icon">📋</span><strong>Thursday Review</strong><span>Review weekly field coverage.</span></button>
+    </div>
+  </div>
+</div>
+
 <!-- ── LOGIN SCREEN ── -->
 <div id="loginScreen">
   <div class="login-card">
@@ -1015,6 +1043,7 @@ header {
   </div>
  
   <div class="header-right">
+    <button class="signout-btn" onclick="goHome()" title="Home">⌂ Home</button>
     <div class="last-updated" id="lastUpdated">—</div>
     <div class="refresh-pill">
       <div class="live-dot"></div>
@@ -1080,7 +1109,7 @@ header {
 
 <!-- ── FIELD VISIT FORM (integrated into this single page) ── -->
 <div id="fieldVisitView">
-
+<button class="home-back" onclick="goHome()">← Back to Home</button>
 
 <div class="submitting-veil" id="submittingVeil">
   <div class="spinner"></div>
@@ -1537,7 +1566,6 @@ let visitId          = null;
 // INIT
 // ─────────────────────────────────────────────────────
 window.addEventListener('load', () => {
-  loadRepsAndFacilities();
 
   document.getElementById('facilitySearch').addEventListener('input', onFacilitySearch);
   document.getElementById('facilitySearch').addEventListener('keydown', onFacilityKeydown);
@@ -1547,62 +1575,12 @@ window.addEventListener('load', () => {
   document.addEventListener('click', e => {
     if (!e.target.closest('.search-wrap')) closeDropdown();
   });
+  document.getElementById('fieldVisitView').addEventListener('input', saveArrivalDraft);
+  document.getElementById('fieldVisitView').addEventListener('change', saveArrivalDraft);
+  window.addEventListener('pagehide', () => { if (activePage === 'fieldVisit') saveArrivalDraft(); });
 
-  // Restore saved state if page was reloaded on step 2
-  // Check both localStorage and sessionStorage for redundancy
-  const savedStep = localStorage.getItem('ascend_step') || sessionStorage.getItem('ascend_step');
-  const savedData = localStorage.getItem('ascend_data') || sessionStorage.getItem('ascend_data');
-
-  if (savedStep === '2' && savedData) {
-    try {
-      const d            = JSON.parse(savedData);
-      const savedArrival = new Date(d.arrivalDateISO);
-      const hoursSince   = (new Date() - savedArrival) / (1000 * 60 * 60);
-
-      // Discard if older than 24 hours
-      if (hoursSince > 24) {
-        clearSavedState();
-        captureArrivalTime();
-        startLiveClock();
-        return;
-      }
-
-      arrivalDate      = savedArrival;
-      arrivalTime      = d.arrivalTime;
-      selectedFacility = d.facility || '';
-      selectedCustomerId = d.customerId || '';
-      selectedSubfacility = d.subfacility || '';
-      if (selectedCustomerId) { populateVisitSubfacilities(selectedCustomerId); document.getElementById('visitSubfacility').value = selectedSubfacility; }
-      capturedLat      = d.capturedLat || null;
-      capturedLng      = d.capturedLng || null;
-      visitId          = d.visitId || null;
-      if (d.mapLink) document.getElementById('mapLink').value = d.mapLink;
-
-      document.getElementById('sumRep').textContent      = d.repName;
-      document.getElementById('sumFacility').textContent = d.facility;
-      document.getElementById('sumArrival').textContent  = d.arrivalTime;
-
-      document.getElementById('step1').style.display = 'none';
-      document.getElementById('step2').style.display = 'block';
-
-      document.getElementById('circle1').classList.remove('active');
-      document.getElementById('circle1').classList.add('done');
-      document.getElementById('circle1').textContent = '✓';
-      document.getElementById('label1').classList.remove('active');
-      document.getElementById('desc1').classList.remove('active');
-      document.getElementById('circle2').classList.add('active');
-      document.getElementById('label2').classList.add('active');
-      document.getElementById('desc2').classList.add('active');
-
-      captureDepartureTime();
-      clockTimer = setInterval(() => captureDepartureTime(), 1000);
-
-      showToast('Your arrival details were restored after the page reloaded.');
-      return;
-    } catch(e) {
-      clearSavedState();
-    }
-  }
+  // Restore either an unfinished arrival draft or a saved arrival awaiting departure.
+  if (restoreArrivalState()) return;
 
   // Normal step 1 start
   captureArrivalTime();
@@ -1758,19 +1736,75 @@ function showLocationError(msg) {
 // ─────────────────────────────────────────────────────
 // HELPERS
 // ─────────────────────────────────────────────────────
-function clearSavedState() {
-  localStorage.removeItem('ascend_step');
-  localStorage.removeItem('ascend_data');
-  sessionStorage.removeItem('ascend_step');
-  sessionStorage.removeItem('ascend_data');
+const VISIT_STORAGE_KEY = 'ascend_visit_state';
+function readSavedState() {
+  try { return JSON.parse(localStorage.getItem(VISIT_STORAGE_KEY) || sessionStorage.getItem(VISIT_STORAGE_KEY) || 'null'); }
+  catch (_) { return null; }
 }
-
-function saveState(data) {
-  const str = JSON.stringify(data);
-  localStorage.setItem('ascend_step', '2');
-  localStorage.setItem('ascend_data', str);
-  sessionStorage.setItem('ascend_step', '2');
-  sessionStorage.setItem('ascend_data', str);
+function clearSavedState() {
+  ['ascend_step','ascend_data',VISIT_STORAGE_KEY].forEach(k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {} });
+}
+function saveState(data, step = '2') {
+  const payload = { ...data, step, savedAt: Date.now() };
+  const str = JSON.stringify(payload);
+  try {
+    localStorage.setItem('ascend_step', step); localStorage.setItem('ascend_data', str); localStorage.setItem(VISIT_STORAGE_KEY, str);
+    sessionStorage.setItem('ascend_step', step); sessionStorage.setItem('ascend_data', str); sessionStorage.setItem(VISIT_STORAGE_KEY, str);
+  } catch (e) { console.warn('Could not save visit recovery data:', e); }
+}
+function collectArrivalDraft() {
+  const rep = document.getElementById('repName');
+  const newCustomer = document.querySelector('input[name="newCustomer"]:checked');
+  return {
+    repName: rep?.value || '', newCustomer: newCustomer?.value || 'No',
+    newCustName: document.getElementById('newCustomerName')?.value || '',
+    facility: selectedFacility || '', customerId: selectedCustomerId || '',
+    subfacility: document.getElementById('visitSubfacility')?.value || '',
+    facilityType: document.getElementById('facilityType')?.value || '',
+    mapLink: document.getElementById('mapLink')?.value || '', capturedLat, capturedLng,
+    arrivalTime, arrivalDateISO: arrivalDate ? arrivalDate.toISOString() : new Date().toISOString(),
+    visitId, arrivalSubmitted: !!visitId
+  };
+}
+function saveArrivalDraft() { saveState(collectArrivalDraft(), visitId ? '2' : '1'); }
+function restoreArrivalState() {
+  const d = readSavedState();
+  if (!d) return false;
+  const age = Date.now() - (Number(d.savedAt) || new Date(d.arrivalDateISO || 0).getTime());
+  if (!Number.isFinite(age) || age > 24 * 60 * 60 * 1000) { clearSavedState(); return false; }
+  const rep = document.getElementById('repName');
+  if (rep && d.repName) rep.value = d.repName;
+  const newRadio = document.querySelector(`input[name="newCustomer"][value="${d.newCustomer === 'Yes' ? 'Yes' : 'No'}"]`);
+  if (newRadio) newRadio.checked = true;
+  document.getElementById('newCustomerName').value = d.newCustName || '';
+  document.getElementById('facilityType').value = d.facilityType || '';
+  document.getElementById('mapLink').value = d.mapLink || '';
+  selectedFacility = d.facility || ''; selectedCustomerId = d.customerId || ''; selectedSubfacility = d.subfacility || '';
+  capturedLat = d.capturedLat || null; capturedLng = d.capturedLng || null;
+  arrivalTime = d.arrivalTime || null; arrivalDate = d.arrivalDateISO ? new Date(d.arrivalDateISO) : new Date(); visitId = d.visitId || null;
+  if (d.newCustomer === 'Yes') { document.getElementById('facilitySearchField').style.display='none'; document.getElementById('newCustomerNameField').style.display='flex'; }
+  else if (selectedFacility) {
+    document.getElementById('selectedFacName').textContent = selectedFacility;
+    document.getElementById('selectedFacility').classList.add('show');
+    document.getElementById('facilitySearchWrap').style.display='none';
+  }
+  if (selectedCustomerId) { populateVisitSubfacilities(selectedCustomerId); document.getElementById('visitSubfacility').value = selectedSubfacility; }
+  if (d.arrivalSubmitted && visitId) {
+    document.getElementById('sumRep').textContent = d.repName || '';
+    document.getElementById('sumFacility').textContent = d.facility || '';
+    document.getElementById('sumArrival').textContent = d.arrivalTime || '';
+    document.getElementById('step1').style.display='none'; document.getElementById('step2').style.display='block';
+    document.getElementById('circle1').classList.remove('active'); document.getElementById('circle1').classList.add('done'); document.getElementById('circle1').textContent='✓';
+    document.getElementById('label1').classList.remove('active'); document.getElementById('desc1').classList.remove('active');
+    document.getElementById('circle2').classList.add('active'); document.getElementById('label2').classList.add('active'); document.getElementById('desc2').classList.add('active');
+    captureDepartureTime(); clearInterval(clockTimer); clockTimer=setInterval(captureDepartureTime,1000);
+    showToast('Your unfinished visit was restored. Complete the departure details.');
+  } else {
+    document.getElementById('step1').style.display='block'; document.getElementById('step2').style.display='none';
+    if (d.arrivalTime) { document.getElementById('arrivalDisplay').textContent=d.arrivalTime; document.getElementById('arrivalDate').textContent=formatDate(arrivalDate); }
+    showToast('Your saved arrival details were restored.');
+  }
+  return true;
 }
 
 async function fetchWithRetry(url, options, retries = 3) {
@@ -1837,6 +1871,7 @@ async function goToStep2() {
     const json = await res.json();
     if (json.status !== 'success') throw new Error(json.message || 'Arrival save failed');
     visitId = json.visitId;
+    saveState({ repName, newCustomer, newCustName, facility, customerId, subfacility, facilityType: facType, mapLink, capturedLat, capturedLng, arrivalTime, arrivalDateISO: arrivalDate.toISOString(), visitId, arrivalSubmitted: true }, '2');
   } catch(e) {
     document.getElementById('submittingVeil').classList.remove('show');
     document.getElementById('step1Btn').disabled = false;
@@ -1854,8 +1889,8 @@ async function goToStep2() {
     capturedLat, capturedLng,
     arrivalTime,
     arrivalDateISO: arrivalDate.toISOString(),
-    visitId,
-  });
+    visitId, arrivalSubmitted: true,
+  }, '2');
 
   document.getElementById('sumRep').textContent      = repName;
   document.getElementById('sumFacility').textContent = facility;
@@ -1881,9 +1916,7 @@ async function goToStep2() {
 
 function backToStep1() {
   clearInterval(clockTimer);
-  clearSavedState();
-  visitId = null;
-
+  if (visitId) saveState(collectArrivalDraft(), '2');
   document.getElementById('step1').style.display = 'block';
   document.getElementById('step2').style.display = 'none';
 
@@ -1949,6 +1982,7 @@ function selectFacility(name) {
   document.getElementById('selectedFacility').classList.add('show');
   document.getElementById('facilitySearchWrap').style.display = 'none';
   closeDropdown();
+  if (typeof saveArrivalDraft === 'function') saveArrivalDraft();
 }
 
 function populateVisitSubfacilities(customerId) {
@@ -1969,6 +2003,7 @@ function clearFacility() {
   document.getElementById('facilitySearch').value = '';
   document.getElementById('facilityClear').style.display = 'none';
   document.getElementById('facilitySearch').focus();
+  if (typeof saveArrivalDraft === 'function') saveArrivalDraft();
 }
 
 function clearSearch() {
@@ -2016,6 +2051,7 @@ function toggleNewCustomer(el) {
     document.getElementById('newCustomerName').value = '';
   selectedCustomerId = '';
   }
+  if (typeof saveArrivalDraft === 'function') saveArrivalDraft();
 }
 
 // ─────────────────────────────────────────────────────
@@ -2145,6 +2181,9 @@ function setFieldVisitRep(repName) {
 // CONSTANTS & STATE
 // ─────────────────────────────────────────────────────
 const REFRESH_SEC = 300;
+let activePage = 'home';
+let pendingProtectedView = null;
+let fieldDirectoryLoading = false;
 const REP_COLORS  = ['#7340DC','#3BBB6C','#E040FB','#FF6B6B','#FFC107',
                      '#00BCD4','#FF8A65','#8BC34A','#F06292','#26C6DA'];
 const CHT_COLORS  = ['#7340DC','#9B6BF5','#3BBB6C','#BE93FF','#5CE69B',
@@ -2285,7 +2324,9 @@ function applyUserAccess(profile, rows) {
   document.getElementById('dashboardCanvas').style.display = 'flex';
   document.getElementById('filterBar').style.display = 'flex';
   document.getElementById('viewTabs').style.display = 'flex';
-  showDashboardView('dashboard');
+  const destination = pendingProtectedView || 'dashboard';
+  pendingProtectedView = null;
+  showDashboardView(destination);
 }
 
 async function loadData() {
@@ -2316,7 +2357,6 @@ async function loadData() {
       'Updated ' + new Date().toLocaleTimeString('en-GB', {
         hour: '2-digit', minute: '2-digit', second: '2-digit'
       });
-    startCountdown();
   } catch (e) {
     console.error(e);
     showUnauthorized('Could not verify your account or load dashboard data. Please try again.');
@@ -2370,11 +2410,13 @@ async function refreshDashboard() {
 
 function startCountdown() {
   clearInterval(cdTimer);
+  if (activePage !== 'dashboard' || !auth.currentUser) return;
   cdSec = REFRESH_SEC;
   updateCd();
   cdTimer = setInterval(async () => {
     cdSec--;
     updateCd();
+    if (activePage !== 'dashboard' || !auth.currentUser) { clearInterval(cdTimer); return; }
     if (cdSec <= 0) {
       cdSec = REFRESH_SEC;
       try { await refreshDashboard(); }
@@ -2391,7 +2433,7 @@ function updateCd() {
 }
 
 async function manualRefresh() {
-  if (!currentId || !auth.currentUser) return;
+  if (activePage !== 'dashboard' || !currentId || !auth.currentUser) return;
   const btn = document.querySelector('button[onclick="manualRefresh()"]');
   if (btn) {
     btn.textContent = '⟳';
@@ -2742,7 +2784,50 @@ function showAvailabilityMessage(message, isError) {
 // ─────────────────────────────────────────────────────
 // DASHBOARD VIEW + THURSDAY REVIEW
 // ─────────────────────────────────────────────────────
+function goHome() {
+  activePage = 'home'; pendingProtectedView = null; clearInterval(cdTimer); clearInterval(clockTimer);
+  document.getElementById('homeScreen').style.display = 'flex';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.querySelector('header').style.display = 'none';
+  ['filterBar','repFilterBar','viewTabs','dashboardCanvas','thursdayReview','fieldVisitView','weeklyPlanView','availabilityView'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display='none'; });
+  document.getElementById('veil').classList.remove('show');
+}
+async function openPage(view) {
+  if (view === 'fieldVisit') {
+    activePage = 'fieldVisit'; clearInterval(cdTimer); goHomeHide();
+    document.querySelector('header').style.display = 'none';
+    document.getElementById('fieldVisitView').style.display = 'block';
+    if (!dataLoaded && !fieldDirectoryLoading) {
+      fieldDirectoryLoading = true;
+      showToast('Loading rep and facility list…');
+      await loadRepsAndFacilities();
+      fieldDirectoryLoading = false;
+      if (!restoreArrivalState()) { captureArrivalTime(); startLiveClock(); }
+    } else if (dataLoaded && !readSavedState()) { captureArrivalTime(); startLiveClock(); }
+    return;
+  }
+  pendingProtectedView = view;
+  if (!auth.currentUser) {
+    goHomeHide(); clearInterval(cdTimer);
+    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('loginError').classList.remove('show');
+    return;
+  }
+  goHomeHide();
+  if (!currentProfile) { document.getElementById('loginScreen').style.display='flex'; await loadData(); }
+  else { showDashboardView(view); }
+}
+function goHomeHide() {
+  document.getElementById('homeScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('fieldVisitView').style.display='none';
+}
+
 function showDashboardView(view) {
+  if (view !== 'fieldVisit' && !auth.currentUser) { openPage(view); return; }
+  activePage = view;
+  if (view === 'dashboard') { if (leafMap) setTimeout(() => leafMap.invalidateSize(), 100); startCountdown(); }
+  else { clearInterval(cdTimer); }
   const isReview = view === 'review';
   const isFieldVisit = view === 'fieldVisit';
   const isPlan = view === 'plan';
@@ -3550,33 +3635,30 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => {
   console.error('Could not set Firebase authentication persistence:', error);
 });
  
-// Hide dashboard until auth confirmed
+// Start at the module home screen; protected pages request sign-in only when selected.
 document.querySelector('header').style.display            = 'none';
 document.getElementById('filterBar').style.display        = 'none';
 document.getElementById('repFilterBar').style.display     = 'none';
 document.getElementById('dashboardCanvas').style.display = 'none';
+document.getElementById('loginScreen').style.display = 'none';
+document.getElementById('homeScreen').style.display = 'flex';
  
 // Auth state listener — runs on every page load
 auth.onAuthStateChanged(user => {
+  clearInterval(cdTimer);
   if (user) {
-    // Keep dashboard content hidden until Rep Directory authorization succeeds.
-    document.getElementById('loginScreen').style.display = 'flex';
-    document.querySelector('header').style.display = 'none';
-    document.getElementById('dashboardCanvas').style.display = 'none';
-    document.getElementById('filterBar').style.display = 'none';
-    document.getElementById('repFilterBar').style.display = 'none';
-    loadData();
+    if (pendingProtectedView) {
+      document.getElementById('loginScreen').style.display = 'flex';
+      loadData();
+    } else {
+      currentProfile = null;
+      goHome();
+    }
   } else {
-    document.getElementById('loginScreen').style.display = 'flex';
-    document.querySelector('header').style.display = 'none';
-    document.getElementById('dashboardCanvas').style.display = 'none';
-    document.getElementById('filterBar').style.display = 'none';
-    document.getElementById('repFilterBar').style.display = 'none';
+    currentProfile = null;
     document.getElementById('zoneBadge').style.display = 'none';
-    lockedZone = null;
-    lockedRep = null;
-    allRows = [];
-    clearInterval(cdTimer);
+    lockedZone = null; lockedRep = null; allRows = [];
+    if (activePage !== 'fieldVisit') goHome();
   }
 });
  
@@ -3618,7 +3700,7 @@ async function signIn() {
 }
  
 function signOut() {
-  auth.signOut();
+  clearInterval(cdTimer); pendingProtectedView = null; auth.signOut();
 }
  
 function showLoginError(msg) {
